@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>營養門診候診區｜複雜個案判斷練習</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF3F2; --surface:#FFFFFF; --ink:#1C2B2D; --muted:#5B6B6D; --line:#D3DDDB;
+  --primary:#1D5C63; --primary-soft:#E1EEEE;
+  --ok:#2F7A4B; --ok-soft:#E4F2E8;
+  --warn:#9A6212; --warn-soft:#FBF0DC;
+  --bad:#B42318; --bad-soft:#FCE8E6;
+  --hl:#FFF3C4;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121A1B; --surface:#1B2527; --ink:#E6EEED; --muted:#9FB0B0; --line:#2E3C3E;
+    --primary:#6FB8BE; --primary-soft:#1F3436;
+    --ok:#7CC796; --ok-soft:#1C3325;
+    --warn:#E3B062; --warn-soft:#3A2E17;
+    --bad:#F08A7F; --bad-soft:#3D1F1C;
+    --hl:#4A4214;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121A1B; --surface:#1B2527; --ink:#E6EEED; --muted:#9FB0B0; --line:#2E3C3E;
+  --primary:#6FB8BE; --primary-soft:#1F3436;
+  --ok:#7CC796; --ok-soft:#1C3325;
+  --warn:#E3B062; --warn-soft:#3A2E17;
+  --bad:#F08A7F; --bad-soft:#3D1F1C;
+  --hl:#4A4214;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  font-size:16px;line-height:1.75}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;line-height:1.35;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 20px 48px}
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:20px}
+header.top h1{font-size:1.65rem}
+header.top p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+.nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.back{font:inherit;font-size:.85rem;font-weight:700;padding:4px 12px;border-radius:999px;border:1.5px solid var(--primary);background:transparent;color:var(--primary);cursor:pointer}
+.steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0}
+.steps li{font-size:.85rem;padding:4px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--surface)}
+.steps li.now{background:var(--primary);border-color:var(--primary);color:var(--surface);font-weight:700}
+.steps li.done{color:var(--primary);border-color:var(--primary)}
+.layout{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
+[hidden]{display:none!important}
+
+/* home */
+.home h2{font-size:1.25rem;margin-bottom:4px}
+.home > p{margin:0 0 18px;color:var(--muted);font-size:.95rem}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.case{display:block;text-align:left;width:100%;font:inherit;color:var(--ink);cursor:pointer;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--primary);border-radius:4px 10px 10px 4px;padding:18px 20px;transition:border-color .15s,background .15s}
+.case:hover{background:var(--primary-soft)}
+.case h3{font-size:1.2rem;margin-bottom:2px}
+.case .who{font-size:.85rem;color:var(--muted)}
+.case .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.case .tags span{font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:4px;color:var(--primary);background:var(--primary-soft)}
+.case .tags span.draft{color:var(--warn);background:var(--warn-soft)}
+.case p{margin:0;font-size:.93rem}
+.case .go{margin-top:12px;font-weight:700;color:var(--primary);font-size:.9rem}
+
+/* chart */
+.chart{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--primary);border-radius:4px 10px 10px 4px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+@media (max-width:860px){.chart{position:static}}
+.chart summary{cursor:pointer;list-style:none;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.chart summary::-webkit-details-marker{display:none}
+.chart summary h2{font-size:1.15rem}
+.chart summary .who{font-size:.85rem;color:var(--muted)}
+.chart summary .tog{font-size:.8rem;color:var(--primary)}
+.chart .body{padding:0 18px 16px;max-height:calc(100vh - 140px);overflow:auto}
+@media (max-width:860px){.chart .body{max-height:none}}
+.grp{margin-top:10px}
+.grp h3{font-family:inherit;font-size:.8rem;font-weight:700;color:var(--primary);margin:10px 0 4px;letter-spacing:.05em}
+.row{display:grid;grid-template-columns:6.5em 1fr auto;gap:8px;padding:5px 6px;border-bottom:1px dashed var(--line);font-size:.9rem;border-radius:4px;transition:background .4s}
+.row .l{color:var(--muted)}
+.row .f{font-size:.75rem;font-weight:700;align-self:center;padding:0 6px;border-radius:4px;white-space:nowrap}
+.row .f.H{color:var(--bad);background:var(--bad-soft)}
+.row .f.L{color:var(--primary);background:var(--primary-soft)}
+.row .f.new{color:var(--warn);background:var(--warn-soft)}
+.row.hl{background:var(--hl)}
+.row.changed .v{font-weight:700}
+.quote{margin:14px 0 2px;padding:10px 12px;background:var(--primary-soft);border-radius:8px;font-size:.9rem}
+.quote b{display:block;font-size:.8rem;color:var(--primary);margin-bottom:2px}
+
+/* stage */
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:26px 28px}
+@media (max-width:560px){.stage{padding:20px 18px}}
+.scene{color:var(--muted);font-size:.95rem;margin:0 0 6px}
+.stage h2{font-size:1.35rem;margin-bottom:6px}
+.stage .ask{margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:.97rem;line-height:1.6;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--primary);background:var(--primary-soft)}
+.opt:focus-visible,.btn:focus-visible,.back:focus-visible,.case:focus-visible,.chart summary:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.opt .key{flex:none;width:1.8em;height:1.8em;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85rem;background:var(--bg);color:var(--muted)}
+.opt:disabled{cursor:default}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.correct .key{background:var(--ok);color:var(--surface)}
+.opt.partial{border-color:var(--warn);background:var(--warn-soft)}
+.opt.partial .key{background:var(--warn);color:var(--surface)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .key{background:var(--bad);color:var(--surface)}
+.opt.faded{opacity:.55}
+.fb{margin-top:18px;padding:16px 18px;border-radius:8px;border:1px solid}
+.fb.correct{background:var(--ok-soft);border-color:var(--ok)}
+.fb.partial{background:var(--warn-soft);border-color:var(--warn)}
+.fb.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.fb .verdict{font-weight:700;margin-bottom:4px}
+.fb.correct .verdict{color:var(--ok)}
+.fb.partial .verdict{color:var(--warn)}
+.fb.wrong .verdict{color:var(--bad)}
+.fb p{margin:6px 0 0}
+.fb .reveal{margin-top:10px;padding-top:10px;border-top:1px dashed currentColor;font-size:.93rem}
+.actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;padding:10px 20px;border-radius:8px;border:none;cursor:pointer;background:var(--primary);color:var(--surface)}
+.btn.ghost{background:transparent;color:var(--primary);border:1.5px solid var(--primary)}
+
+/* summary */
+.score{display:flex;align-items:baseline;gap:10px;margin:8px 0 18px}
+.score .n{font-family:"Noto Serif TC",serif;font-size:2.6rem;font-weight:700;color:var(--primary)}
+.path{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:8px}
+.path li{padding:10px 14px;border-radius:8px;background:var(--bg);font-size:.93rem}
+.path li b{color:var(--primary)}
+.rules{padding-left:1.4em;margin:8px 0 0}
+.rules li{margin-bottom:8px}
+.rules li strong{color:var(--primary)}
+.refs{padding-left:1.2em;margin:8px 0 0;font-size:.92rem}
+.refs li{margin-bottom:6px}
+.refs a{color:var(--primary);text-underline-offset:3px;overflow-wrap:anywhere}
+.refnote{font-size:.85rem;color:var(--muted);margin:8px 0 0}
+
+/* lobby */
+.lobbytop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.lobbytop h2{font-size:1.25rem}
+.prog{font-size:.9rem;color:var(--muted)}
+.prog b{color:var(--primary);font-size:1.05rem}
+.linkbtn{font:inherit;font-size:.82rem;background:none;border:none;color:var(--primary);text-decoration:underline;cursor:pointer;padding:0 0 0 6px}
+.scenewrap{background:#EAF2EF;border:1px solid var(--line);border-radius:12px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#scene{display:block;width:100%;min-width:780px;height:auto}
+.pt{cursor:pointer;outline:none}
+.pt .ring{opacity:0;transition:opacity .2s}
+.pt:hover .ring{opacity:.18}
+.pt.sel .ring,.pt:focus-visible .ring{opacity:.35}
+.swipe{display:none;text-align:center;font-size:.8rem;color:var(--muted);margin:6px 0 0}
+@media (max-width:800px){.swipe{display:block}}
+.call{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--primary);border-radius:4px 10px 10px 4px;padding:16px 20px}
+.call .hint{margin:0;color:var(--muted)}
+.callhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.callhead .num{font-weight:700;color:var(--surface);background:var(--primary);padding:0 10px;border-radius:999px;font-size:.9rem}
+.callhead h3{font-size:1.2rem}
+.callhead .who{font-size:.85rem;color:var(--muted)}
+.call .tags,.case .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.call .tags span{font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:4px;color:var(--primary);background:var(--primary-soft)}
+.call .tags span.draft{color:var(--warn);background:var(--warn-soft)}
+.tags span.donetag{color:var(--ok)!important;background:var(--ok-soft)!important}
+.call p{margin:0}
+.call .actions{margin-top:14px}
+.donelist{margin-top:18px}
+.donelist h3{font-size:1.05rem}
+.donelist .sub{margin:2px 0 10px;font-size:.85rem;color:var(--muted)}
+.donechips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:.92rem;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--ok);background:var(--ok-soft);color:var(--ink);cursor:pointer}
+.chip:hover{background:var(--surface)}
+.chip:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.chip .ck{color:var(--ok);font-weight:700}
+.chip .cw{font-size:.78rem;color:var(--muted)}
+.listmode{margin-top:18px}
+.listmode summary{cursor:pointer;color:var(--primary);font-weight:700;font-size:.92rem;margin-bottom:12px}
+
+/* overall summary */
+.sumcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:26px 28px}
+@media (max-width:560px){.sumcard{padding:20px 18px}}
+.sumcard h2{font-size:1.4rem;margin-bottom:14px}
+.sumcard h3{font-size:1.05rem;margin:24px 0 8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{background:var(--bg);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.stat .n{font-family:"Noto Serif TC",serif;font-size:2.1rem;font-weight:700;color:var(--primary);line-height:1.2}
+.stat .n small{font-size:1rem;color:var(--muted)}
+.stat .l{font-size:.88rem;color:var(--muted);line-height:1.5}
+.stat.warn .n{color:var(--bad)}
+.sumtable{width:100%;border-collapse:collapse;font-size:.93rem}
+.sumtable th{text-align:left;font-size:.8rem;color:var(--muted);font-weight:700;padding:6px 8px;border-bottom:1.5px solid var(--line)}
+.sumtable td{padding:9px 8px;border-bottom:1px dashed var(--line);vertical-align:middle}
+.mk{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;font-size:.8rem;font-weight:700;margin-right:3px}
+.mk.ok{background:var(--ok-soft);color:var(--ok)}
+.mk.mid{background:var(--warn-soft);color:var(--warn)}
+.mk.bad{background:var(--bad-soft);color:var(--bad)}
+.cnt{font-size:.82rem;color:var(--muted);margin-left:4px}
+.leftlist{margin:0;color:var(--muted)}
+.rules .from{display:block;font-size:.82rem;color:var(--muted)}
+.endrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:.9rem;color:var(--muted)}
+.endrow .btn{padding:7px 16px;font-size:.92rem}
+.alldone h3{font-size:1.15rem}
+.alldone p{margin:4px 0 0}
+footer{margin-top:28px;font-size:.8rem;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>門診複雜個案判斷練習</h1>
+      <p>營養門診候診區：點一位病人，請他進診間。時間有限，先做哪一件事？為什麼？</p>
+    </div>
+    <div class="nav">
+      <button class="back" id="back" hidden>← 回候診區</button>
+      <ol class="steps" id="steps" aria-label="進度"></ol>
+    </div>
+  </header>
+
+  <section class="home" id="home">
+    <div class="lobbytop"><h2>營養門診｜候診區</h2><span class="prog" id="prog"></span></div>
+    <div class="scenewrap" id="sceneWrap"><svg id="scene" viewBox="0 0 1200 520" role="group" aria-label="候診區，點選病人開始看診" font-family="Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif"></svg></div>
+    <p class="swipe">← 左右滑動看所有病人 →</p>
+    <div class="call" id="call" aria-live="polite"></div>
+    <div class="donelist" id="doneList" hidden></div>
+    <details class="listmode"><summary>所有個案清單</summary><div class="cases" id="cases"></div></details>
+  </section>
+
+  <section class="overall" id="overall" hidden aria-live="polite"></section>
+
+  <div class="layout" id="play" hidden>
+    <details class="chart" id="chart" open>
+      <summary>
+        <div><h2>病歷摘要</h2><div class="who" id="who"></div></div>
+        <span class="tog" id="tog">收合</span>
+      </summary>
+      <div class="body" id="chartBody"></div>
+    </details>
+
+    <section class="stage" id="stage" aria-live="polite"></section>
+  </div>
+
+  <footer>教學個案為虛構，或由真實個案改編並去識別化，僅供 PGY 教學練習。臨床數值與建議請依院內規範及最新指引調整。</footer>
+</div>
+
+<script>
+function set(chart,k,v,f){
+  for(const g of chart) for(const r of g.rows) if(r.k===k){ r.v=v; if(f!==undefined) r.f=f; r.changed=true; }
+}
+
+const cases = [
+/* ───────── 個案一：陳伯伯（虛構） ───────── */
+{
+  id:"chen",
+  name:"陳伯伯",
+  who:"陳伯伯（虛構）｜72 歲男性",
+  tags:[["虛構個案",""]],
+  blurb:"糖尿病合併慢性腎臟病第 4 期，半年體重掉了快一成。他說：「我只想知道要怎麼吃才不會洗腎。」",
+  quoteLabel:"病人自述",
+  quote:"「醫生說我腎不好，我就不敢吃肉了，蛋也很少吃。最近走路沒力，爬樓梯會喘。我只想知道要怎麼吃才不會洗腎。」",
+  baseChart:() => ([
+    {name:"診斷與轉介", rows:[
+      {k:"dx", l:"診斷", v:"第 2 型糖尿病 18 年、慢性腎臟病第 4 期、高血壓"},
+      {k:"ref", l:"轉介", v:"腎臟科轉介營養門診"}
+    ]},
+    {name:"體位與身體功能", rows:[
+      {k:"ht", l:"身高", v:"165 cm"},
+      {k:"wt", l:"體重", v:"58 kg（半年前 64 kg，下降 9.4%）", f:"L"},
+      {k:"bmi", l:"BMI", v:"21.3 kg/m²"},
+      {k:"grip", l:"握力", v:"22 kg", f:"L"},
+      {k:"chair", l:"五次起立坐下", v:"14 秒", f:"H"}
+    ]},
+    {name:"檢驗", rows:[
+      {k:"a1c", l:"HbA1c", v:"8.4 %", f:"H"},
+      {k:"ac", l:"飯前血糖", v:"168 mg/dL", f:"H"},
+      {k:"egfr", l:"eGFR", v:"28 mL/min/1.73m²", f:"L"},
+      {k:"bun", l:"BUN", v:"42 mg/dL", f:"H"},
+      {k:"k", l:"鉀", v:"5.6 mmol/L", f:"H"},
+      {k:"p", l:"磷", v:"4.4 mg/dL"},
+      {k:"alb", l:"白蛋白", v:"3.4 g/dL", f:"L"},
+      {k:"hb", l:"血色素", v:"10.8 g/dL", f:"L"}
+    ]},
+    {name:"飲食史（24 小時回憶）", rows:[
+      {k:"bf", l:"早餐", v:"白稀飯、醬菜；楊桃汁一杯（女兒每天打，說「顧腎」）"},
+      {k:"lu", l:"午餐", v:"麵線湯、燙青菜"},
+      {k:"di", l:"晚餐", v:"稀飯、青菜、豆腐幾塊"},
+      {k:"sn", l:"點心", v:"香蕉一根、柳丁一顆"},
+      {k:"est", l:"估計攝取", v:"熱量約 1,200 kcal；蛋白質約 25 g（約 0.4 g/kg）", f:"L"}
+    ]}
+  ]),
+  rounds:[
+    {
+      step:"初診一",
+      scene:"初診｜門診時間約 15 分鐘",
+      title:"第一件一定要處理的事",
+      ask:"看完病歷摘要，這次門診你最先處理哪一項？",
+      options:[
+        {t:"限制蛋白質至 0.6 g/kg，延緩腎功能惡化", v:"wrong", hl:["est","wt","grip"],
+         fb:"他目前只吃約 0.4 g/kg，已經低於建議值。半年掉了 9.4% 體重，握力和起立測試都偏低，再限制蛋白質會讓肌肉流失更快。"},
+        {t:"減少稀飯和水果，改善 HbA1c", v:"partial", hl:["a1c","est","wt"],
+         fb:"血糖確實偏高，但他熱量已經不足、體重持續下降。高齡合併慢性腎臟病的血糖目標可以適度放寬，這時嚴格限醣容易讓營養不良和低血糖風險一起上升。血糖是後面幾次門診的課題。"},
+        {t:"立即停止每天的楊桃汁", v:"correct", hl:["bf","egfr"],
+         fb:"楊桃含神經毒素與大量草酸，腎功能不佳時無法排出，可能出現打嗝不止、意識混亂、抽搐，甚至致命，也可能造成急性草酸腎病變。這是清單上唯一「今天就可能出事」的項目，安全議題永遠排第一。",
+         extra:"別忘了：楊桃汁是女兒打的。衛教要讓女兒也知道，否則回家後很可能繼續。"},
+        {t:"減少香蕉、柳丁，降低血鉀", v:"partial", hl:["k","sn"],
+         fb:"血鉀 5.6 需要處理，這次門診也應該談，但屬於輕度升高。和可能致命的急性毒性相比，它是第二順位。"},
+        {t:"開立阻力運動計畫，改善肌少症", v:"partial", hl:["grip","chair"],
+         fb:"運動對肌少症很重要，可以簡單鼓勵。但他熱量和蛋白質都不足，沒有原料，訓練很難長出肌肉，而且這不是本次最急的事。"}
+      ]
+    },
+    {
+      step:"初診二",
+      scene:"初診｜楊桃汁的事處理好了，還剩約 10 分鐘",
+      title:"剩下的時間要花在哪裡",
+      ask:"接下來你要把衛教主力放在哪一項？",
+      options:[
+        {t:"給一張嚴格的低鉀飲食禁忌清單", v:"partial", hl:["k","sn"],
+         fb:"鉀要處理，但一張「不能吃」的清單，常讓本來就吃不夠的長者吃得更少。比較好的做法是用「換」代替「禁」：香蕉、柳丁換成蘋果、葡萄等低鉀水果，蔬菜汆燙後不喝湯。這可以和正確答案一起做，但不是主軸。"},
+        {t:"教醣類代換，下次回診目標 HbA1c < 7%", v:"wrong", hl:["a1c","wt","est"],
+         fb:"高齡、慢性腎臟病第 4 期、體重持續下降的病人，把 HbA1c 壓到 7% 以下反而增加低血糖風險。現在的優先是止住體重流失。"},
+        {t:"把熱量與蛋白質拉回足夠：蛋白質從約 0.4 提高到 0.6–0.8 g/kg，以蛋、魚、豆製品為主，熱量足夠", v:"correct", hl:["est","wt","grip","chair","alb"],
+         fb:"他的核心問題是「自己嚇自己」的過度限制：半年掉 9.4% 體重、握力與起立測試低下，符合肌少症。KDOQI 2020 對糖尿病合併慢性腎臟病的蛋白質建議為 0.6–0.8 g/kg/天，且熱量要足（約 25–35 kcal/kg），否則吃進去的蛋白質會被當成能量燒掉。",
+         extra:"具體做法可以很小：每天加一顆蛋、午餐加一份魚。也回應他最在意的「不要洗腎」：吃夠、吃對，不是吃越少越好。蛋白質目標記得和腎臟科醫師對齊。"},
+        {t:"先開腎臟病專用營養補充品", v:"partial", hl:["est"],
+         fb:"補充品是好工具，但應該先了解他能吃多少、願不願意喝、經濟負擔如何。先從飲食調整開始，不夠再補，會比較容易長期做到。"}
+      ]
+    },
+    {
+      step:"回診",
+      scene:"兩週後回診",
+      title:"照做了，鉀卻更高",
+      ask:"陳伯伯說：「我都照做了，香蕉柳丁也停了，怎麼鉀還更高？是不是蛋跟魚害的？女兒說還是不要吃肉好了。」你下一步怎麼做？",
+      update: chart => {
+        set(chart,"wt","58.4 kg（兩週 +0.4 kg）", null);
+        set(chart,"k","5.9 mmol/L","H");
+        set(chart,"bf","白稀飯、醬菜、水煮蛋一顆（楊桃汁已停）");
+        set(chart,"lu","麵線湯、燙青菜、魚一份");
+        set(chart,"sn","改吃蘋果");
+        set(chart,"est","蛋白質約 40 g（約 0.7 g/kg）", null);
+      },
+      options:[
+        {t:"同意女兒的看法，暫時回到少吃肉", v:"wrong", hl:["wt","est"],
+         fb:"體重剛開始回升，退回去等於前功盡棄。蛋和魚的鉀含量不高，增加一顆蛋、一份魚，不太可能讓血鉀上升 0.3。先找原因，再決定要不要改處方。"},
+        {t:"請醫師加開降鉀藥物", v:"partial", hl:["k"],
+         fb:"血鉀持續升高確實要讓醫師知道，可以請病人回診時提出。但營養師這一端，應該先把飲食裡的原因找出來，否則藥物只是在追著一個還在的來源跑。"},
+        {t:"追問調味料與烹調方式", v:"correct", hl:["k","lu","bf"],
+         fb:"追問後發現：女兒為了讓爸爸少吃鹽，把家裡的鹽換成「低鈉鹽」，醬油改成「薄鹽醬油」。這類產品用氯化鉀取代部分氯化鈉，是慢性腎臟病病人很常見的隱藏鉀來源。",
+         extra:"一起確認：有沒有用菜湯、滷汁拌飯？排便是否順暢？便秘也會讓血鉀上升。再一次，關鍵人物是女兒。",
+         reveal: chart => { chart[3].rows.push({k:"salt", l:"調味", v:"家中改用低鈉鹽、薄鹽醬油（女兒為了少鹽）", f:"new", changed:true}); return "salt"; }},
+        {t:"請他所有蔬菜都先停掉", v:"wrong", hl:["lu","di"],
+         fb:"停掉蔬菜會減少纖維，反而容易便秘，便秘本身就會讓血鉀升高。蔬菜汆燙、不喝湯即可，不需要全停。"}
+      ]
+    }
+  ],
+  rulesTitle:"門診複雜個案的判斷順序",
+  rules:[
+    "<strong>先找會立刻傷害病人的事。</strong>楊桃這類急性、可能致命的風險，永遠排第一。",
+    "<strong>再找正在持續惡化的問題。</strong>體重流失和肌少症不處理，其他目標都很難達成。",
+    "<strong>能一起處理的，用「換」代替「禁」。</strong>禁止清單常讓長者吃得更少。",
+    "<strong>長期代謝目標排後面，但不是不做。</strong>血糖控制目標要依年齡與腎功能個別化。",
+    "<strong>回診結果不如預期，先找原因再改處方。</strong>追問調味料、烹調方式和照顧者的做法。"
+  ],
+  refs:[
+    ["KDOQI 2020｜慢性腎臟病營養臨床指引（蛋白質、熱量建議）", "https://doi.org/10.1053/j.ajkd.2020.05.006"],
+    ["KDIGO 2022｜糖尿病合併慢性腎臟病指引（個別化 HbA1c 目標、蛋白質建議）", "https://kdigo.org/wp-content/uploads/2023/12/KDIGO-2022-Diabetes-Guideline.pdf"],
+    ["楊桃對慢性腎臟病病人的毒性：文獻回顧（J Bras Nefrol 2015）", "https://pubmed.ncbi.nlm.nih.gov/26154645/"],
+    ["楊桃的腎毒性與神經毒性：敘述性回顧（2021）", "https://pubmed.ncbi.nlm.nih.gov/33693950"],
+    ["WHO 低鈉鹽（含鉀代鹽）指引重點摘要（George Institute 整理）", "https://cdn.georgeinstitute.org/sites/default/files/2025-05/lsss_guideline_summary_final.pdf"]
+  ],
+  refNote:"",
+  closing:"這個個案裡，真正掌廚的是女兒。複雜個案的衛教對象，常常不只病人本人。"
+},
+
+/* ───────── 個案二：林爺爺（真實個案改編） ───────── */
+{
+  id:"lin",
+  name:"林爺爺",
+  who:"林爺爺（改編）｜84 歲男性",
+  tags:[["真實個案改編",""],["草稿｜待臨床教師審定","draft"]],
+  blurb:"糖尿病合併慢性腎臟病第 4 期，以管灌腎臟配方為主，另外由口吃一點東西。醫師問：營養品能不能調整成介於糖尿病和未洗腎之間？",
+  quoteLabel:"醫師轉介時的問題",
+  quote:"「建議調整營養品，介於糖尿病和未洗腎之間？」",
+  baseChart:() => ([
+    {name:"診斷與轉介", rows:[
+      {k:"dx", l:"診斷", v:"第 2 型糖尿病、慢性腎臟病第 4 期、痛風與高尿酸血症、攝護腺肥大"},
+      {k:"ref", l:"轉介", v:"腎臟科門診轉介，詢問營養品如何調整"},
+      {k:"rx", l:"用藥", v:"本科處方：綜合維他命、pentoxifylline。降血糖藥、利尿劑等其他用藥，病歷畫面未顯示"}
+    ]},
+    {name:"體位與活動", rows:[
+      {k:"ht", l:"身高", v:"153 cm"},
+      {k:"wt", l:"體重", v:"45.0 kg（3 個月前 49.0 kg，下降 8.2%）", f:"L"},
+      {k:"bmi", l:"BMI", v:"19.2 kg/m²；理想體重約 51.5 kg"},
+      {k:"act", l:"活動", v:"每天早上、下午各走路半小時"}
+    ]},
+    {name:"檢驗（本次｜3 個月前｜6 個月前）", rows:[
+      {k:"k", l:"鉀", v:"2.8｜3.0｜2.8 mmol/L（近一年多在 2.3–3.3）", f:"L"},
+      {k:"a1c", l:"HbA1c", v:"8.8｜7.1｜7.6 %", f:"H"},
+      {k:"glu", l:"血糖", v:"229｜161｜214 mg/dL", f:"H"},
+      {k:"egfr", l:"eGFR", v:"18｜24｜31 mL/min/1.73m²", f:"L"},
+      {k:"cr", l:"肌酸酐", v:"3.27｜2.55｜2.04 mg/dL", f:"H"},
+      {k:"bun", l:"BUN", v:"22｜17｜18 mg/dL"},
+      {k:"tg", l:"三酸甘油酯", v:"415 mg/dL（是否空腹不明）", f:"H"},
+      {k:"ldl", l:"LDL / HDL", v:"83 / 35 mg/dL"},
+      {k:"hb", l:"血色素", v:"14.2 g/dL"},
+      {k:"p", l:"磷", v:"近期未驗；約 10 個月前 1.9 mg/dL", f:"L"},
+      {k:"uacr", l:"UACR", v:"1,196 mg/g（6 個月前）", f:"H"}
+    ]},
+    {name:"飲食紀錄", rows:[
+      {k:"route", l:"進食方式", v:"管灌為主，用針筒 bolus 灌食腎臟配方；另外由口喝鱸魚湯、吃蒸蛋（份量未記錄）"},
+      {k:"bf", l:"早餐", v:"低蛋白腎臟配方 1 罐"},
+      {k:"am", l:"早點", v:"低蛋白腎臟配方 1 罐"},
+      {k:"lu", l:"午餐", v:"低蛋白腎臟配方 1 罐"},
+      {k:"pm", l:"午點", v:"野菜粥約 0.8 碗"},
+      {k:"di", l:"晚餐、晚點", v:"沒有紀錄"},
+      {k:"est", l:"估計攝取", v:"熱量約 1,350 kcal（30 kcal/kg 現況體重）；蛋白質約 33 g（約 0.7 g/kg）；醣類 45%、脂肪 45%"}
+    ]}
+  ]),
+  rounds:[
+    {
+      step:"第一步",
+      scene:"回診｜門診時間約 15 分鐘",
+      title:"第一件一定要處理的事",
+      ask:"病歷上有好幾個紅字，醫師也在等你回答配方的問題。這次門診你最先處理哪一項？",
+      options:[
+        {t:"eGFR 降到 18：加強低蛋白，並補上限鉀、限磷衛教", v:"wrong", hl:["k","p","wt","est"],
+         fb:"他的血鉀是 2.8，偏低而不是偏高；之前磷也曾偏低。慢性腎臟病第 4 期常見的限鉀、限磷衛教，套在他身上會讓問題更嚴重。體重 3 個月掉 8%、蛋白質只有約 0.7 g/kg，再往下限也會加速肌肉流失。KDIGO 2024 建議 CKD G3–G5 的蛋白質維持在 0.8 g/kg/天，並提醒衰弱或肌少症的高齡者可以考慮較高的蛋白質與熱量目標。"},
+        {t:"HbA1c 8.8%：先回答醫師的問題，把配方換成糖尿病配方", v:"partial", hl:["a1c","glu"],
+         fb:"血糖確實惡化了（7.1 → 8.8%），醫師也在等答案。但換配方需要計算熱量、蛋白質和電解質，不是今天最急的事。這一題留到後面。"},
+        {t:"血鉀 2.8 mmol/L：確認症狀、確認醫師是否已經處理，並找出飲食裡的原因", v:"correct", hl:["k","rx","bf","am","lu"],
+         fb:"這是中度低血鉀（2.5–3.0 mmol/L），可能造成心律不整和肌肉無力，高齡者風險更高，是清單上唯一「今天就可能出事」的項目。他的低血鉀已經持續一年以上，但「一直都這樣」不代表安全，反而表示原因一直沒有被處理。",
+         extra:"先看處方裡有沒有補鉀，問他有沒有無力、心悸。營養師這一端能處理的原因是配方：他幾乎只靠腎臟配方，而腎臟配方是低鉀設計，三罐的鉀量遠低於一般飲食（請依實際品項的標示計算）。把這個發現寫進營養紀錄，並請家屬回診時告訴醫師，同時問有沒有使用利尿劑、是否腹瀉或嘔吐。如果醫師看起來還沒處理這個數值，或病人已經有明顯症狀，就是值得直接打電話到診間的情況。補鉀的方式與劑量由醫師決定。"},
+        {t:"體重 3 個月少 4 公斤：先做完整的飲食評估", v:"partial", hl:["wt","est"],
+         fb:"這是他最大的長期問題，也是下一步的重點。但完整評估要花時間，確認低血鉀有沒有人在處理只要幾分鐘。先確認，再評估。"},
+        {t:"三酸甘油酯 415 mg/dL：衛教低油飲食", v:"wrong", hl:["tg","est","wt","a1c"],
+         fb:"他正在掉體重，而目前 45% 的熱量來自脂肪，砍油等於砍熱量。三酸甘油酯偏高較可能和血糖控制變差有關，也要先確認是不是空腹抽血。等血糖改善後再追蹤即可。"}
+      ]
+    },
+    {
+      step:"第二步",
+      scene:"同一次門診｜低血鉀已確認並記錄，還剩約 10 分鐘",
+      title:"紀錄看起來夠，體重卻一直掉",
+      ask:"飲食紀錄算起來熱量約 30 kcal/kg，但他 3 個月掉了 8% 體重。你下一步先做什麼？",
+      options:[
+        {t:"熱量已經足夠，體重下降應與飲食無關，請醫師安排其他檢查", v:"partial", hl:["est","wt"],
+         fb:"非營養因素（例如惡性腫瘤、感染、內分泌問題）確實要請醫師留意。但「紀錄上足夠」不等於「實際吃到」。把問題交出去之前，先把營養師這一端能查的查完。"},
+        {t:"核對實際進去的量：每次灌食有沒有灌完、晚餐為什麼空白、由口吃了多少", v:"correct", hl:["route","di","est","wt","act"],
+         fb:"紀錄和體重對不上時，先相信體重。常見的落差有三個：bolus 灌食因為腹脹、反抽量多或時間不夠而沒有灌完，剩下的沒有補；一天只灌三次，午點之後到隔天早餐完全沒有紀錄；鱸魚湯如果只喝湯、不吃魚肉，蛋白質和熱量都很有限。",
+         extra:"熱量目標也要重算。用理想體重（約 51.5 kg）估算，1,350 kcal 只有約 26 kcal/kg，落在 KDOQI 建議範圍（25–35 kcal/kg）的低段；他每天走路一小時、體重又在掉，目標應該往中高段訂。"},
+        {t:"直接再加一罐同款腎臟配方", v:"partial", hl:["bf","am","lu","k"],
+         fb:"增加熱量的方向是對的，但還不知道現在的三罐有沒有真的吃完；再加同一款，也會讓低鉀、低蛋白的配方占比更高。先查清楚，再決定加什麼。"},
+        {t:"請家屬減少走路，節省熱量消耗", v:"wrong", hl:["act","wt"],
+         fb:"走路是他維持肌肉和身體功能最重要的活動。高齡者減少活動後，肌肉流失會更快。該做的是把熱量補上去，不是把活動拿掉。"},
+        {t:"蛋白質已有 0.7 g/kg，請家屬停掉鱸魚湯和蒸蛋以保護腎臟", v:"wrong", hl:["route","est","wt"],
+         fb:"0.7 g/kg 並沒有超過建議量，而且他體重正在下降。鱸魚湯和蒸蛋是他僅剩由口吃的天然食物，停掉等於同時拿走蛋白質和由口進食的機會。"}
+      ]
+    },
+    {
+      step:"第三步",
+      scene:"同一次門診｜回覆醫師",
+      title:"介於糖尿病和未洗腎之間",
+      ask:"醫師問：營養品能不能調整成介於糖尿病配方和未洗腎腎臟配方之間？你怎麼回覆？",
+      options:[
+        {t:"維持三罐低蛋白腎臟配方，血糖請醫師調整藥物", v:"partial", hl:["a1c","k","wt"],
+         fb:"調整藥物確實是醫師的選項，高齡者也不需要把 HbA1c 壓得很低（KDIGO 建議糖尿病合併慢性腎臟病的 HbA1c 目標依個人狀況訂在 6.5% 到 8.0% 之間）。但維持現狀等於繼續低鉀、低蛋白，沒有回應體重下降，也沒有回答醫師的問題。"},
+        {t:"三罐全部改成糖尿病配方", v:"partial", hl:["est","route"],
+         fb:"鉀和蛋白質都會增加，醣類組成也比較有利血糖。但多數糖尿病配方的熱量密度約 1 kcal/mL，低於濃縮的腎臟配方，同樣三罐熱量會少一大截。要補足熱量就得增加罐數和每次的灌食量，蛋白質和磷也會一次拉高很多。"},
+        {t:"混搭：保留部分腎臟配方維持熱量密度，其餘換成糖尿病配方，算出熱量、蛋白質和鉀之後回覆醫師", v:"correct", hl:["est","k","a1c","wt","di"],
+         fb:"這就是醫師要的「之間」。腎臟配方提供熱量密度，糖尿病配方補上鉀和蛋白質，並改善醣類組成。目標可以先訂在熱量 30–35 kcal/kg 理想體重、蛋白質約 0.8 g/kg，再依體重和檢驗值調整。",
+         extra:"回覆醫師時附上數字和追蹤計畫：2–4 週後追蹤血鉀、血糖和體重，之後觀察 BUN 與 eGFR 的變化。罐數比例請依院內品項的標示計算，並和醫師確認蛋白質上限。也別忘了晚餐那段空白，可以在傍晚加一次灌食。"},
+        {t:"停用營養品，改成低蛋白澱粉加天然食物", v:"wrong", hl:["route","est","wt"],
+         fb:"他以管灌為主，由口只能吃少量，濃縮配方是目前熱量的主要來源。全部拿掉之後很難用天然食物補回來，體重會掉得更快。"}
+      ]
+    },
+    {
+      step:"後續",
+      scene:"後續追蹤｜由口進食的部分",
+      title:"管灌之外，嘴巴吃的那一口",
+      ask:"他以 bolus 管灌為主，由口只喝鱸魚湯、吃蒸蛋，看起來有吞嚥困難，但病歷上沒有吞嚥評估的紀錄。由口進食的部分，你怎麼安排？",
+      options:[
+        {t:"鼓勵多喝鱸魚湯，補充蛋白質", v:"wrong", hl:["route"],
+         fb:"清湯屬於稀的液體，吞嚥困難時通常最容易嗆到；只喝湯、不吃魚肉，蛋白質和熱量也很少。風險高，營養價值低。"},
+        {t:"既然已經管灌，請照顧者停止所有由口進食", v:"partial", hl:["route"],
+         fb:"出發點是安全。但沒有經過吞嚥評估就全面停止，會讓他失去由口進食的樂趣，吞嚥功能也可能因為不用而退得更快。能不能由口吃、能吃到哪一種質地，應該由吞嚥評估決定。"},
+        {t:"把疑似吞嚥困難寫進營養紀錄，請家屬回診時向醫師提出吞嚥評估，同時用介護食調整由口進食的質地，並把由口吃的份量算進整體營養計畫", v:"correct", hl:["route","est","wt"],
+         fb:"需要管灌、由口又只吃流質和軟質，這本身就是吞嚥困難的線索。即使病歷上沒有評估紀錄，也要當成疑似吞嚥困難來處理。介護食（質地調整食品）在相同份量下，能提供比清湯多的熱量和蛋白質，質地也比較安全。",
+         extra:"由口多吃到的部分要和灌食量一起計算，避免總量還是不夠，或蛋白質一次加太多。正式評估前先選較保守的質地，評估後再依語言治療師的建議調整，可參考 IDDSI 分級；也要教照顧者進食姿勢、每一口的份量，以及嗆咳時怎麼處理。",
+         reveal: chart => { chart[1].rows.push({k:"sw", l:"吞嚥", v:"疑似吞嚥困難，尚未正式評估；建議轉介，並導入介護食", f:"new", changed:true}); return "sw"; }},
+        {t:"把野菜粥加水打得更稀，比較好吞", v:"wrong", hl:["pm"],
+         fb:"越稀的食物流得越快，吞嚥困難時反而更難控制，加水也會稀釋熱量。他需要的是質地均勻、稠度合適的食物，不是更稀的食物。"}
+      ]
+    }
+  ],
+  rulesTitle:"這個個案的判斷重點",
+  rules:[
+    "<strong>看數值，不要看診斷套衛教。</strong>慢性腎臟病不等於高血鉀。他需要的是補鉀，不是限鉀。",
+    "<strong>專用配方解決一個問題，也可能製造另一個。</strong>當低蛋白、低鉀的配方幾乎是唯一的食物來源，它的每一項限制都會被放大。",
+    "<strong>紀錄和體重對不上時，相信體重。</strong>回頭核對實際餵了多少、哪一餐是空的。",
+    "<strong>高齡又在掉體重的腎臟病人，先保住體重和肌肉。</strong>嚴格限蛋白的優先順序排在後面。",
+    "<strong>回答醫師之前，先弄清楚問題背後的目標。</strong>配方可以混搭，帶著算好的數字和追蹤計畫回覆。",
+    "<strong>管灌不等於放棄由口進食。</strong>進食方式本身就是線索，沒有評估紀錄也要追問吞嚥。轉介評估、選對質地，並把由口吃的份量算進總量。"
+  ],
+  refs:[
+    ["KDIGO 2024｜慢性腎臟病評估與處置指引（蛋白質 0.8 g/kg、衰弱高齡者的目標）", "https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf"],
+    ["KDOQI 2020｜慢性腎臟病營養臨床指引（蛋白質、熱量建議）", "https://doi.org/10.1053/j.ajkd.2020.05.006"],
+    ["KDIGO 2022｜糖尿病合併慢性腎臟病指引（個別化 HbA1c 目標、蛋白質建議）", "https://kdigo.org/wp-content/uploads/2023/12/KDIGO-2022-Diabetes-Guideline.pdf"],
+    ["IDDSI｜國際吞嚥困難飲食標準（質地分級）", "https://iddsi.org/"],
+    ["IDDSI 架構的發展與定義（Dysphagia 2017）", "https://pubmed.ncbi.nlm.nih.gov/27913916/"]
+  ],
+  refNote:"低血鉀的處置與配方的鉀含量，請依院內規範與實際品項標示。",
+  closing:"這個個案裡，每次灌多少、什麼時候灌、嘴巴吃了什麼，最清楚的是實際照顧他的人。問診和衛教的對象都要包含照顧者。"
+},
+
+/* ───────── 個案三：阿國（虛構） ───────── */
+{
+  id:"taxi",
+  name:"阿國",
+  who:"阿國（虛構）｜52 歲男性｜計程車司機",
+  tags:[["虛構個案",""],["草稿｜待臨床教師審定","draft"]],
+  blurb:"他說一天只吃一餐，其他時間吃一點餅乾。算起來熱量和蛋白質都偏低，但他半年胖了 4 公斤，血糖也變高。",
+  quoteLabel:"病人自述",
+  quote:"「我一天才吃一餐，其他時間就吃一點餅乾而已，怎麼會胖？是不是藥有問題？」",
+  baseChart:() => ([
+    {name:"診斷與用藥", rows:[
+      {k:"dx", l:"診斷", v:"第 2 型糖尿病 6 年、高血壓、脂肪肝"},
+      {k:"rx", l:"用藥", v:"metformin、DPP-4 抑制劑（沒有胰島素或磺醯脲類）"},
+      {k:"job", l:"工作", v:"計程車司機，每天跑車約 12 小時（10:00–22:00）"}
+    ]},
+    {name:"體位", rows:[
+      {k:"ht", l:"身高", v:"170 cm"},
+      {k:"wt", l:"體重", v:"92 kg（半年前 88 kg，增加 4.5%）", f:"H"},
+      {k:"bmi", l:"BMI", v:"31.8 kg/m²", f:"H"},
+      {k:"wc", l:"腰圍", v:"104 cm", f:"H"}
+    ]},
+    {name:"檢驗（本次｜半年前）", rows:[
+      {k:"a1c", l:"HbA1c", v:"8.9｜8.1 %", f:"H"},
+      {k:"ac", l:"飯前血糖", v:"186 mg/dL", f:"H"},
+      {k:"tg", l:"三酸甘油酯", v:"320 mg/dL", f:"H"},
+      {k:"alt", l:"ALT", v:"62 U/L", f:"H"},
+      {k:"egfr", l:"eGFR", v:"85 mL/min/1.73m²"}
+    ]},
+    {name:"飲食紀錄（病人口述）", rows:[
+      {k:"meal", l:"正餐", v:"一天一餐：晚上收班後吃一個便當"},
+      {k:"snack", l:"其他", v:"「吃一點餅乾、零食」"},
+      {k:"drink", l:"飲料", v:"沒有紀錄"},
+      {k:"est", l:"估計攝取", v:"熱量約 1,100 kcal；蛋白質約 35 g（約 0.4 g/kg）", f:"L"}
+    ]}
+  ]),
+  rounds:[
+    {
+      step:"第一步",
+      scene:"回診｜門診時間約 15 分鐘",
+      title:"吃這麼少，為什麼還在胖",
+      ask:"依他口述的飲食，熱量約 1,100 kcal、蛋白質約 35 g。但他半年胖了 4 公斤，HbA1c 也上升。你怎麼解讀？",
+      options:[
+        {t:"攝取不足：鼓勵他三餐都要吃，並增加蛋白質", v:"wrong", hl:["est","wt","a1c"],
+         fb:"這是照著一份不可信的紀錄在衛教。如果他實際吃的遠多於紀錄，再請他加餐、加蛋白質，體重和血糖只會更高。"},
+        {t:"吃這麼少還胖，應該是代謝或藥物的問題，請醫師檢查並調整用藥", v:"partial", hl:["rx","wt"],
+         fb:"內分泌和藥物因素確實該留意，他也正在懷疑藥有問題。不過他用的 metformin 和 DPP-4 抑制劑一般不會造成體重增加。交給醫師之前，先查最常見的原因。"},
+        {t:"紀錄和體重、血糖對不上，紀錄很可能不完整，重新做一次飲食評估", v:"correct", hl:["est","wt","a1c","drink","snack"],
+         fb:"每天 1,100 kcal 的人不會半年胖 4 公斤。紀錄和體重對不上時，相信體重。注意紀錄裡的兩個缺口：飲料完全沒有紀錄；「一點餅乾、零食」沒有份量。",
+         extra:"這不代表他在說謊。很多人認為飲料不算「吃」、零食不算「一餐」，開車時邊做事邊吃的東西也常常沒有印象。"},
+        {t:"直接給他一份 1,200 大卡的減重菜單", v:"partial", hl:["est","job"],
+         fb:"還不知道他實際吃多少就給菜單，他只會覺得「這比我現在吃的還多」。菜單和他一天跑車 12 小時的生活也對不上。先弄清楚實際狀況。"},
+        {t:"告訴他：一天一餐不可能胖，你一定還吃了別的", v:"wrong", hl:["est"],
+         fb:"推論是對的，說法是錯的。被指出「沒說實話」之後，病人通常會更防衛，之後講得更少，也可能不再回診。"}
+      ]
+    },
+    {
+      step:"第二步",
+      scene:"同一次門診｜重新問一次飲食",
+      title:"怎麼問，才問得出來",
+      ask:"你要重新了解他一天實際吃喝了什麼。哪一種問法最可能問出實際狀況？",
+      options:[
+        {t:"「你再想想，除了那一餐，還有吃什麼嗎？」", v:"partial", hl:["snack","drink"],
+         fb:"問題是開放的，但他對「吃」的定義沒有變，飲料和零食還是不算，答案多半和上次一樣。"},
+        {t:"發三日飲食紀錄表，請他回家寫，下次回診帶來", v:"partial", hl:["job"],
+         fb:"客觀紀錄有幫助，但開車的人很難邊跑車邊寫，常常寫不完整，而且要等到下次回診才看得到。可以改請他用手機拍照。今天當場就能先問出大部分。"},
+        {t:"沿著他跑車的一天問：幾點出車、第一口吃喝的是什麼、在哪裡休息、車上放了什麼、收班後吃什麼；飲料另外單獨問", v:"correct", hl:["job","meal","snack","drink"],
+         fb:"沿著病人的一天問，而不是沿著「早餐、午餐、晚餐」的表格問。場景和購買行為比份量容易回想，例如「超商通常買什麼？」「車上現在放著什麼？」。飲料是最常漏掉的來源，要單獨問。",
+         extra:"問之前先把行為正常化，例如：「很多司機大哥開車會配飲料提神，你都喝哪一種？」這和指出他少報不同，是讓他知道說出來不會被責備。",
+         reveal: chart => {
+           const g=chart[3].rows;
+           g.find(r=>r.k==="drink").v="罐裝咖啡 2 罐、全糖大杯手搖飲 1 杯、提神飲料 1 瓶"; g.find(r=>r.k==="drink").f="new"; g.find(r=>r.k==="drink").changed=true;
+           g.find(r=>r.k==="snack").v="車上放蘇打餅乾和花生，等客人時吃，一天大約各一包"; g.find(r=>r.k==="snack").f="new"; g.find(r=>r.k==="snack").changed=true;
+           g.find(r=>r.k==="meal").v="收班後吃便當，常再加一份鹹酥雞或滷味，配啤酒 2 罐"; g.find(r=>r.k==="meal").f="new"; g.find(r=>r.k==="meal").changed=true;
+           set(chart,"est","重新粗估約 3,000 kcal；飲料和酒約占三分之一", "new");
+           return ["drink","snack","meal","est"];
+         }},
+        {t:"「很多病人都會少報，你老實說沒關係。」", v:"wrong", hl:["est"],
+         fb:"這句話聽起來溫和，但前提是「你沒有老實說」。要正常化的是行為（開車會喝飲料、會吃零食），不是「少報」這件事。"}
+      ]
+    },
+    {
+      step:"第三步",
+      scene:"同一次門診｜只剩幾分鐘",
+      title:"先改哪一件",
+      ask:"現在知道實際狀況了。時間只夠談一件事，你先介入哪一項？",
+      options:[
+        {t:"請他改成三餐定時定量", v:"partial", hl:["job","meal"],
+         fb:"長期方向是對的，但他跑車時間不固定，現在做不到。做不到的建議等於沒有建議，下次他也更不想說實話。"},
+        {t:"把糖尿病飲食完整講一次：六大類食物、醣類計算、份量代換", v:"partial", hl:["a1c"],
+         fb:"內容都對，但資訊量太大，幾分鐘內講完，他一樣也帶不走。完整衛教可以分幾次回診進行。"},
+        {t:"先處理含糖飲料：請他選一種願意換的（例如手搖飲改無糖茶），約定下次回診看體重和血糖", v:"correct", hl:["drink","est","wt","a1c","tg"],
+         fb:"飲料是單一最大、也最容易替換的來源，不需要改變他的工作型態。讓他自己選要換哪一種，做到的機會比較高。先成功一件事，下次才談得下去。",
+         extra:"接下來的回診再談：收班後那一餐的炸物和啤酒多久一次、車上的零食換成什麼、超商可以怎麼搭配一餐。也可以告訴他，整天空腹、晚上集中吃一大餐，血糖起伏會比較大。"},
+        {t:"請他把零食、宵夜和酒全部戒掉", v:"wrong", hl:["snack","meal"],
+         fb:"一次全部禁止，幾乎一定做不到。病人做不到又怕被念，下次回診少報的會更多，你就更難知道實際狀況。"}
+      ]
+    }
+  ],
+  rulesTitle:"這個個案的判斷重點",
+  rules:[
+    "<strong>紀錄和體重對不上時，相信體重。</strong>林爺爺是紀錄夠、體重掉；阿國是紀錄少、體重漲。道理相同。",
+    "<strong>低報多半不是說謊。</strong>飲料不算吃、零食沒算份量、怕被念，都會讓紀錄變少。",
+    "<strong>沿著病人的一天問，不要沿著表格問。</strong>飲料、車上、收班後，是最常漏掉的三個地方。",
+    "<strong>正常化的是行為，不是少報。</strong>讓病人知道說出來不會被責備。",
+    "<strong>一次改一件，選最大又最容易換的。</strong>做得到的建議，才會讓他下次願意說實話。"
+  ],
+  refs:[
+    ["ADA Standards of Care in Diabetes 2026｜全文目錄", "https://diabetesjournals.org/care/issue/49/Supplement_1"]
+  ],
+  refNote:"這個個案的重點是問診技巧，回饋內容主要來自臨床教學經驗，沒有對應的單一指引條文。",
+  closing:"他問「是不是藥有問題」，其實是在問「為什麼我覺得自己吃很少還是胖」。先接住這個疑問，再和他一起把答案找出來。"
+},
+
+/* ───────── 個案四：許先生（虛構） ───────── */
+{
+  id:"truck",
+  name:"許先生",
+  who:"許先生（虛構）｜58 歲男性｜貨運司機",
+  tags:[["虛構個案",""],["草稿｜待臨床教師審定","draft"]],
+  blurb:"開車時會手抖、冒冷汗，喝一罐飲料就好。但血糖還是高，體重也一直增加。他問：是不是飲料喝太多？",
+  quoteLabel:"病人自述",
+  quote:"「我開車有時候會手抖、冒冷汗，喝一罐飲料就好了。可是血糖還是高，人又一直胖，是不是飲料喝太多？」",
+  baseChart:() => ([
+    {name:"診斷與用藥", rows:[
+      {k:"dx", l:"診斷", v:"第 2 型糖尿病 12 年、高血壓"},
+      {k:"rx", l:"用藥", v:"預混型胰島素（含速效成分）早、晚各一次；metformin"},
+      {k:"inj", l:"施打時間", v:"病歷記載：早餐前、晚餐前"},
+      {k:"job", l:"工作", v:"貨運司機，清晨 5:30 出門，整天開車送貨、搬貨"}
+    ]},
+    {name:"體位", rows:[
+      {k:"ht", l:"身高", v:"168 cm"},
+      {k:"wt", l:"體重", v:"80 kg（半年前 77 kg，增加 3.9%）", f:"H"},
+      {k:"bmi", l:"BMI", v:"28.3 kg/m²", f:"H"}
+    ]},
+    {name:"檢驗與血糖", rows:[
+      {k:"a1c", l:"HbA1c", v:"8.6 %（半年前 8.2 %）", f:"H"},
+      {k:"ac", l:"飯前血糖", v:"142 mg/dL", f:"H"},
+      {k:"hypo", l:"低血糖症狀", v:"每週 3–4 次，多在上午 7–8 點開車時", f:"H"},
+      {k:"smbg", l:"自我監測", v:"很少測，偶爾在晚上測"}
+    ]},
+    {name:"飲食紀錄", rows:[
+      {k:"bf", l:"早餐", v:"約 8 點，在車上吃飯糰或三明治，配奶茶"},
+      {k:"lu", l:"午餐", v:"便當，時間不固定（12–15 點之間）"},
+      {k:"di", l:"晚餐", v:"19 點左右在家吃"},
+      {k:"drink", l:"含糖飲料", v:"每天 2–3 罐，「手抖的時候喝」，每次喝完一整罐"}
+    ]}
+  ]),
+  rounds:[
+    {
+      step:"第一步",
+      scene:"回診｜門診時間約 15 分鐘",
+      title:"第一件一定要處理的事",
+      ask:"血糖高、體重增加、含糖飲料每天 2–3 罐，還有開車時的手抖冒冷汗。這次門診你最先處理哪一項？",
+      options:[
+        {t:"含糖飲料每天 2–3 罐：請他戒掉，改喝無糖飲料", v:"wrong", hl:["drink","hypo","rx"],
+         fb:"飲料是他目前唯一的低血糖處理方式。原因還沒解決就把它拿掉，他下次在開車時低血糖會沒有東西可以補，可能發生事故。"},
+        {t:"體重半年增加 3 公斤：衛教減重，減少熱量攝取", v:"wrong", hl:["wt","hypo","rx"],
+         fb:"他使用胰島素，而且每週低血糖 3–4 次。這時候減少進食，低血糖只會更頻繁。體重要處理，但順序在低血糖之後。"},
+        {t:"HbA1c 8.6%：建議醫師增加胰島素劑量", v:"wrong", hl:["a1c","hypo"],
+         fb:"已經頻繁低血糖的人再加劑量，風險更高。他的高血糖有一部分可能來自低血糖之後補過頭。先弄清楚低血糖的原因，劑量由醫師依完整資訊判斷。"},
+        {t:"開車時的低血糖：先問清楚發生的時間、當下怎麼處理、和打針吃飯的關係", v:"correct", hl:["hypo","job","rx","drink"],
+         fb:"他是職業駕駛，開車中低血糖危及他自己和路上其他人，是清單上唯一「今天就可能出事」的項目。而且血糖高、體重增加、飲料喝很多，很可能都是從低血糖這件事衍生出來的。",
+         extra:"病人自己想出來的解法（喝飲料）是線索，不是單純的壞習慣。"},
+        {t:"午餐時間不固定：衛教三餐定時", v:"partial", hl:["lu","rx"],
+         fb:"使用預混型胰島素的人，用餐時間規律確實重要，之後要談。但他的低血糖集中在上午，午餐不是最直接的原因。"}
+      ]
+    },
+    {
+      step:"第二步",
+      scene:"同一次門診｜找低血糖的原因",
+      title:"為什麼都在上午七、八點",
+      ask:"他的低血糖多發生在上午 7–8 點開車時。你接著問哪一件事，最能找到原因？",
+      options:[
+        {t:"前一天的晚餐和宵夜吃了多少", v:"partial", hl:["di","hypo"],
+         fb:"如果低血糖發生在半夜或清晨起床時，晚餐和晚上那一針是重點。但他是出門開車之後才發作，更直接的線索在早上。"},
+        {t:"早上幾點打針、幾點吃到第一口東西", v:"correct", hl:["inj","bf","hypo","job"],
+         fb:"症狀發生在幾點，就往前找那個時段的藥和餐。追問之後才知道：他 5:20 出門前在家打針，開車到第一個送貨點、大約 8 點才吃早餐，中間隔了兩個半小時。",
+         extra:"病歷寫「早餐前施打」並沒有錯，他確實是在早餐前打的，只是提前了兩個半小時。含速效成分的胰島素打完就要吃。只問「是不是餐前打」不夠，要問到幾點打、幾點吃。",
+         reveal: chart => { set(chart,"inj","早上 5:20 出門前在家打針，約 8:00 才吃早餐，間隔約 2.5 小時","new"); return "inj"; }},
+        {t:"含糖飲料的品牌和每罐含糖量", v:"partial", hl:["drink"],
+         fb:"之後計算他補了多少糖時用得到，但這是結果，不是低血糖的原因。"},
+        {t:"每天搬貨的勞動量", v:"partial", hl:["job"],
+         fb:"體力勞動會增加低血糖風險，值得問。但發作時間固定在上午出車後不久，和打針、吃飯的時間關係更直接。"}
+      ]
+    },
+    {
+      step:"第三步",
+      scene:"同一次門診｜原因找到了",
+      title:"怎麼處理",
+      ask:"原因是打完針兩個半小時後才吃早餐。你怎麼處理？",
+      options:[
+        {t:"把打針和第一餐綁在一起：在家打就在家吃，或把筆針帶出門、要吃之前才打；並請他回診時把低血糖的頻率和打針時間告訴醫師", v:"correct", hl:["inj","bf","hypo","drink"],
+         fb:"這是直接處理原因。兩種做法讓他自己選比較做得到的一種。把低血糖的頻率和打針時間寫在紙上讓他帶去診間，也記在營養紀錄裡。是否調整劑量或劑型由醫師決定。",
+         extra:"同時教他正確處理低血糖：先把車停好，吃 15 克糖（約半罐含糖飲料，或葡萄糖錠），15 分鐘後再測，血糖回到正常才上路。他現在每次喝完一整罐，糖量大約是需要的兩倍以上，血糖和體重會跟著上去。筆針帶出門要放保冷袋，不要留在高溫的車上。"},
+        {t:"低血糖時可以繼續喝飲料，但請改成無糖的", v:"wrong", hl:["drink","hypo"],
+         fb:"無糖飲料沒有糖，無法治療低血糖。這個建議聽起來同時顧到血糖和體重，實際上會讓他在開車時低血糖卻補不回來。"},
+        {t:"建議他早上那一針先不要打，就不會低血糖", v:"wrong", hl:["rx","a1c"],
+         fb:"自行停針會讓血糖失控。問題出在打針和吃飯的時間錯開，不是這一針不該打。劑量和打法的調整要由醫師決定。"},
+        {t:"請他在車上多放一些餅乾，手抖的時候吃", v:"partial", hl:["drink","hypo"],
+         fb:"車上備著糖是對的。但餅乾含油脂，升糖比較慢，不是低血糖的首選；而且原因沒有解決，他只是繼續每週補三、四次。"}
+      ]
+    }
+  ],
+  rulesTitle:"這個個案的判斷重點",
+  rules:[
+    "<strong>職業駕駛的低血糖是安全問題，排第一。</strong>血糖高和體重增加，可能都是它的下游。",
+    "<strong>症狀先問時間點。</strong>低血糖在幾點發生，就往前找那個時段的藥和餐。",
+    "<strong>「餐前施打」要問到幾點打、幾點吃到第一口。</strong>病歷上的字和實際做法之間常有落差。",
+    "<strong>病人自己想出的解法是線索。</strong>拿掉之前，先解決它在處理的問題。",
+    "<strong>低血糖的處理要教份量。</strong>15 克糖、15 分鐘後再測。補過頭會讓血糖和體重一起上去。"
+  ],
+  refs:[
+    ["ADA Standards of Care 2026｜第 6 章：血糖目標、低血糖與高血糖急症", "https://pmc.ncbi.nlm.nih.gov/articles/PMC12690178"],
+    ["ADA Standards of Care in Diabetes 2026｜全文目錄", "https://diabetesjournals.org/care/issue/49/Supplement_1"]
+  ],
+  refNote:"胰島素施打與用餐的間隔，請依病人實際使用品項的仿單。",
+  closing:"他問的是「是不是飲料喝太多」。飲料確實太多，但那是結果，不是原因。"
+},
+
+/* ───────── 個案五：王奶奶（虛構） ───────── */
+{
+  id:"wang",
+  name:"王奶奶",
+  who:"王奶奶（虛構）｜81 歲女性｜獨居",
+  tags:[["虛構個案",""],["草稿｜待臨床教師審定","draft"]],
+  blurb:"HbA1c 6.2%，醫師說她控制得很好。她一個人住，不餓就不煮。這次因為體重減輕被轉介到營養門診。",
+  quoteLabel:"病人自述",
+  quote:"「醫生說我糖尿病控制得很好。我一個人吃很簡單，不餓就不煮了。」",
+  baseChart:() => ([
+    {name:"診斷與用藥", rows:[
+      {k:"dx", l:"診斷", v:"第 2 型糖尿病 20 年、高血壓、慢性腎臟病第 3 期、退化性關節炎"},
+      {k:"rx", l:"用藥", v:"磺醯脲類降血糖藥（每天早上一次）、metformin"},
+      {k:"ref", l:"轉介原因", v:"體重減輕，請營養師評估"},
+      {k:"home", l:"生活", v:"獨居，自己煮；女兒住外縣市，每週通電話"}
+    ]},
+    {name:"體位與近況", rows:[
+      {k:"ht", l:"身高", v:"150 cm"},
+      {k:"wt", l:"體重", v:"46 kg（半年前 49 kg，下降 6.1%）", f:"L"},
+      {k:"bmi", l:"BMI", v:"20.4 kg/m²"},
+      {k:"fall", l:"跌倒", v:"兩個月內 1 次，清晨起床上廁所時"},
+      {k:"dau", l:"女兒觀察", v:"早上通電話時，媽媽有時反應慢、講話怪怪的"}
+    ]},
+    {name:"檢驗與血糖", rows:[
+      {k:"a1c", l:"HbA1c", v:"6.2 %（半年前 6.8 %）"},
+      {k:"ac", l:"飯前血糖", v:"92 mg/dL"},
+      {k:"egfr", l:"eGFR", v:"48 mL/min/1.73m²", f:"L"},
+      {k:"alb", l:"白蛋白", v:"3.6 g/dL"},
+      {k:"smbg", l:"自我監測", v:"家裡沒有血糖機"}
+    ]},
+    {name:"飲食紀錄", rows:[
+      {k:"bf", l:"早餐", v:"饅頭半個、豆漿一杯"},
+      {k:"lu", l:"午餐", v:"稀飯配醬瓜，或前一天的剩菜"},
+      {k:"di", l:"晚餐", v:"「不餓就不吃」，一週約有 3–4 天沒吃"},
+      {k:"est", l:"估計攝取", v:"熱量約 900–1,000 kcal；蛋白質約 30 g（約 0.65 g/kg）", f:"L"}
+    ]}
+  ]),
+  rounds:[
+    {
+      step:"第一步",
+      scene:"初診｜門診時間約 15 分鐘",
+      title:"檢驗單上沒有紅字",
+      ask:"血糖數字看起來很好，醫師轉介的原因是體重減輕。這次門診你最先處理哪一項？",
+      options:[
+        {t:"肯定她血糖控制得很好，請她維持，把時間用在增加熱量", v:"partial", hl:["a1c","wt","est"],
+         fb:"體重確實要處理，這也是轉介的原因。但直接接受「控制得很好」，會漏掉病歷裡最危險的一件事。先看 HbA1c 是怎麼降下來的。"},
+        {t:"確認有沒有低血糖：問清晨跌倒和早上反應慢當時的情況，以及沒吃晚餐的日子有沒有照常吃藥", v:"correct", hl:["a1c","rx","egfr","di","fall","dau","wt"],
+         fb:"高齡、使用磺醯脲類藥物、腎功能下降、吃得少又不規律，這些都是低血糖的危險因子。HbA1c 從 6.8% 降到 6.2%，同時體重掉了 6%，比較像是吃變少而藥沒有減，不是控制變好。清晨跌倒和早上反應慢，都可能是低血糖。",
+         extra:"追問之後：沒吃晚餐的隔天早上，她照常吃藥；早上起床常頭暈、冒冷汗，吃點東西就好。高齡者的低血糖常常不典型，表現為跌倒、無力、反應慢或意識混亂，容易被當成老化。",
+         reveal: chart => {
+           chart[2].rows.push({k:"hx", l:"追問結果", v:"沒吃晚餐的隔天仍照常吃藥；早上起床常頭暈、冒冷汗，吃東西後改善", f:"new", changed:true});
+           return "hx";
+         }},
+        {t:"體重半年掉 6%：開立高蛋白營養補充品", v:"partial", hl:["wt","est"],
+         fb:"體重和蛋白質都需要處理，補充品也可能用得上。但這是持續惡化的問題，不是今天就可能出事的問題。順序排在後面。"},
+        {t:"饅頭、稀飯的醣類比例偏高：衛教控制醣量", v:"wrong", hl:["bf","lu","a1c","est"],
+         fb:"她已經吃得太少，血糖也偏低。再限制醣類，低血糖的風險更高，體重也會掉得更快。"},
+        {t:"eGFR 48：開始低蛋白飲食衛教", v:"wrong", hl:["egfr","est","wt"],
+         fb:"她的蛋白質只有約 0.65 g/kg，已經不足，體重還在下降。高齡又在掉體重的病人，保住體重和肌肉優先於限制蛋白質。"}
+      ]
+    },
+    {
+      step:"第二步",
+      scene:"同一次門診｜很可能反覆低血糖",
+      title:"接下來先做什麼",
+      ask:"你判斷她很可能在清晨反覆低血糖。接下來你先做哪一件事？",
+      options:[
+        {t:"請她不管餓不餓，三餐都一定要吃完", v:"partial", hl:["di","home"],
+         fb:"規律進食有幫助，但她獨居、沒有胃口，只靠要求很難做到。而且藥沒有調整，只要有一餐沒吃，風險就還在。"},
+        {t:"把疑似低血糖和進食量減少寫下來，請她和女兒盡快回診向醫師確認用藥，並記在營養紀錄裡", v:"correct", hl:["hx","rx","a1c","egfr","est"],
+         fb:"營養師不調整藥物，但你是最清楚她實際吃多少的人。進食量明顯減少而降血糖藥沒有變，這個資訊要送到醫師手上。高齡、有多重共病的病人，血糖目標通常會放寬，避免低血糖比把數字壓低更重要。",
+         extra:"同時教她和女兒辨識低血糖，床邊放糖果或果汁。沒吃飯的時候藥要怎麼吃，請她們向醫師問到明確的指示。她早上有時反應慢，只靠她口頭轉達不可靠，所以要寫成紙條，並直接打電話跟女兒說明。如果離下次看診還很久，或症狀很頻繁，就是該直接打電話到診間的情況。"},
+        {t:"教她：沒吃飯的那一天，自己就不要吃降血糖藥", v:"partial", hl:["rx","di"],
+         fb:"想法接近，但藥物要不要停、哪一顆停，應該由醫師給明確指示。磺醯脲類的作用時間長，前一晚沒吃，早上已經在風險中。先請她和女兒向醫師確認。"},
+        {t:"建議她每天睡前吃點心，預防清晨低血糖", v:"partial", hl:["di","hx"],
+         fb:"可以當作醫師調藥之前的暫時做法。但靠多吃來配合過多的藥，方向反了；她本來就吃不下，也不一定做得到。"},
+        {t:"等三個月後回診，看 HbA1c 再決定", v:"wrong", hl:["fall","hx"],
+         fb:"她已經跌倒過一次。低血糖造成的跌倒、骨折或意識不清，不會等到下次回診。"}
+      ]
+    },
+    {
+      step:"第三步",
+      scene:"兩週後回診｜醫師已調整用藥並放寬血糖目標",
+      title:"回到轉介原因",
+      ask:"用藥已經調整，清晨不再頭暈。現在回到體重：她獨居、不餓就不煮。時間只夠談一件事，你先做哪一項？",
+      update: chart => {
+        set(chart,"rx","醫師已調整降血糖藥，並放寬血糖目標","new");
+        set(chart,"hx","用藥調整後，清晨頭暈、冒冷汗已改善", null);
+      },
+      options:[
+        {t:"設計一份完整的一週菜單，請她照著煮", v:"partial", hl:["home","di"],
+         fb:"內容可以很完整，但很少有人會為自己一個人照著七天的菜單開火。對她來說步驟太多，很快就會回到「不餓就不煮」。"},
+        {t:"找一個她做得到的最小改變：晚餐不想煮時，固定吃一份不用開火的蛋白質（例如豆漿、茶葉蛋、豆腐、牛奶），並請女兒一起幫忙", v:"correct", hl:["di","est","wt","home"],
+         fb:"她的缺口主要在晚餐和蛋白質。不用開火、買得到、一個人吃得完的選項，才是她會持續做的事。女兒可以幫忙採買，或在晚餐時間打電話陪她吃。",
+         extra:"也要讓她知道血糖目標已經放寬。她一直記得「控制得很好」這句話，如果之後 HbA1c 上升而沒有人解釋，她可能又開始少吃。之後可以再評估社區共餐或送餐服務。"},
+        {t:"開立營養補充品，每天兩罐", v:"partial", hl:["est","wt"],
+         fb:"補充品是可以用的工具，尤其在她真的吃不下的時候。但先確認她願不願意喝、負擔得起嗎；天然食物做得到的部分先做。"},
+        {t:"提醒她藥減少了，澱粉不要多吃，以免血糖回升", v:"wrong", hl:["a1c","est","wt"],
+         fb:"這會讓她吃得更少，體重繼續掉。醫師放寬目標，就是因為對她來說，吃得夠比數字漂亮重要。"}
+      ]
+    }
+  ],
+  rulesTitle:"這個個案的判斷重點",
+  rules:[
+    "<strong>沒有紅字，不等於沒有危險。</strong>高齡者 HbA1c 偏低又吃得少，要先想到低血糖。",
+    "<strong>HbA1c 下降，要問為什麼。</strong>是控制變好，還是吃變少而藥沒有減。",
+    "<strong>高齡者的低血糖常常不典型。</strong>跌倒、反應慢、頭暈，都可能是線索。",
+    "<strong>營養師不調藥，但最清楚病人吃多少。</strong>進食量明顯改變時要讓醫師知道：寫進紀錄、請病人或家屬帶話，必要時打電話到診間。",
+    "<strong>給獨居長者的建議，要小到一個人做得到。</strong>並把家人和社區資源拉進來。"
+  ],
+  refs:[
+    ["ADA Standards of Care 2026｜第 13 章：高齡者", "https://pmc.ncbi.nlm.nih.gov/articles/PMC12690186"],
+    ["ADA Standards of Care 2026｜第 6 章：血糖目標、低血糖與高血糖急症", "https://pmc.ncbi.nlm.nih.gov/articles/PMC12690178"],
+    ["KDIGO 2022｜糖尿病合併慢性腎臟病指引（個別化 HbA1c 目標、蛋白質建議）", "https://kdigo.org/wp-content/uploads/2023/12/KDIGO-2022-Diabetes-Guideline.pdf"]
+  ],
+  refNote:"",
+  closing:"她聽到的是「控制得很好」。這句稱讚，讓她更放心地少吃。"
+},
+
+/* ───────── 個案六：張先生（真實個案改編） ───────── */
+{
+  id:"zhang",
+  name:"張先生",
+  who:"張先生（改編）｜62 歲男性",
+  tags:[["真實個案改編",""],["草稿｜待臨床教師審定","draft"]],
+  blurb:"肺癌治療中，同時有糖尿病。他說胃口很好、吃得不少，飲食紀錄也有 2,000 多大卡，體重卻半年掉了 9 公斤，HbA1c 還一路往上。",
+  quoteLabel:"病人自述",
+  quote:"「我胃口很好，吃得也不少，可是體重一直掉。」",
+  baseChart:() => ([
+    {name:"診斷與治療", rows:[
+      {k:"dx", l:"診斷", v:"肺癌；第 2 型糖尿病合併糖尿病腎病變（有白蛋白尿）；胃食道逆流"},
+      {k:"tx", l:"癌症治療", v:"曾接受化學治療、免疫治療與標靶藥物；目前放射治療與細胞治療中"},
+      {k:"rx", l:"降血糖藥", v:"四種口服藥：metformin、磺醯脲類、DPP-4 抑制劑、SGLT2 抑制劑"},
+      {k:"hx", l:"其他", v:"曾大量吸菸，已戒菸 2 年；自營業，經常應酬"}
+    ]},
+    {name:"體位", rows:[
+      {k:"ht", l:"身高", v:"170 cm"},
+      {k:"wt", l:"體重", v:"57 kg（上次 61 kg；約半年前 66 kg，累計下降 13.6%）", f:"L"},
+      {k:"bmi", l:"BMI", v:"19.7 kg/m²；理想體重約 63.6 kg"}
+    ]},
+    {name:"檢驗（本次｜1.5 個月前｜3 個月前｜6 個月前）", rows:[
+      {k:"a1c", l:"HbA1c", v:"9.0｜8.1｜6.2｜6.8 %", f:"H"},
+      {k:"glu", l:"血糖", v:"186｜150｜169｜181 mg/dL", f:"H"},
+      {k:"egfr", l:"eGFR", v:"142 mL/min/1.73m²（1.5 個月前）"},
+      {k:"cr", l:"肌酸酐", v:"0.58 mg/dL（1.5 個月前）；一年前 0.72", f:"L"},
+      {k:"uacr", l:"UACR", v:"251｜439｜552 mg/g（1.5｜3｜6 個月前）", f:"H"}
+    ]},
+    {name:"飲食紀錄", rows:[
+      {k:"bf", l:"早餐", v:"燕麥片、甜麵包"},
+      {k:"lu", l:"午餐", v:"白飯 1.5 碗、豬肉 4 份、蔬菜、水果"},
+      {k:"di", l:"晚餐", v:"白飯 1.5 碗、雞肉 2 份、蛋 2 顆、蔬菜、水果"},
+      {k:"app", l:"食慾", v:"自覺食慾好"},
+      {k:"est", l:"估計攝取", v:"熱量約 2,270 kcal（40 kcal/kg）；蛋白質約 98 g（1.7 g/kg）；醣類 54%"},
+      {k:"flag", l:"系統勾選的飲食問題", v:"多吃肉、經常應酬"}
+    ]}
+  ]),
+  rounds:[
+    {
+      step:"第一步",
+      scene:"營養門診｜門診時間約 15 分鐘",
+      title:"三個診斷，先聽哪一個的",
+      ask:"他有肺癌、糖尿病，還有糖尿病腎病變。這次門診你最先處理哪一項？",
+      options:[
+        {t:"HbA1c 9.0%：請他減少白飯和甜麵包，控制醣量", v:"wrong", hl:["a1c","lu","di","bf","wt","rx"],
+         fb:"他半年掉了 13.6% 體重，而且正在接受癌症治療。減少主食等於減少熱量，體重會掉得更快。他還在使用 SGLT2 抑制劑，這類藥物在進食量或醣類大幅減少時，酮酸中毒的風險會增加。血糖要處理，但不是用「少吃」來處理。"},
+        {t:"有白蛋白尿，蛋白質 1.7 g/kg 太高：請他把肉減到 0.8 g/kg", v:"wrong", hl:["uacr","egfr","cr","est","flag","wt"],
+         fb:"他確實有白蛋白尿，長期來看蛋白質不宜過高，這個考量本身沒有錯。但他現在是癌症治療中、半年掉了 13.6% 體重，eGFR 也沒有下降。肌酸酐一年內從 0.72 降到 0.58，比較像是肌肉在減少。ESPEN 建議癌症病人的蛋白質每天超過 1 g/kg，可以到 1.5 g/kg。這時候把蛋白質砍半，只會加速肌肉流失。可以不再往上加，但現在不是減的時候。"},
+        {t:"體重半年掉 13.6%，而且還在掉：先弄清楚為什麼吃得多還在瘦", v:"correct", hl:["wt","est","app","tx"],
+         fb:"癌症治療中的體重下降，會影響治療耐受度和預後，是三個診斷裡決定現在優先順序的那一個。而且他的情況不尋常：紀錄有 40 kcal/kg、食慾也好，體重卻一直掉。這個落差本身就需要解釋。",
+         extra:"系統把「多吃肉」勾成飲食問題。考慮到白蛋白尿，這個提醒有它的道理。但在體重快速下降的此刻，他願意吃肉是要先保住的條件，蛋白質的長期目標排在後面談。"},
+        {t:"經常應酬：衛教外食怎麼選", v:"partial", hl:["hx","flag"],
+         fb:"外食選擇之後可以談。但應酬可能是他重要的熱量來源，也是生活的一部分。在體重持續下降的時候，不急著處理。"},
+        {t:"食慾好、吃得夠，營養狀況沒有問題，簡單鼓勵後結案", v:"wrong", hl:["wt","est"],
+         fb:"這是相信紀錄、不相信體重。半年少了 9 公斤，不可能沒有問題。"}
+      ]
+    },
+    {
+      step:"第二步",
+      scene:"同一次門診｜紀錄和體重對不上",
+      title:"這是哪一天的紀錄",
+      ask:"紀錄有 40 kcal/kg、蛋白質 1.7 g/kg，他也說食慾很好。你下一步先做什麼？",
+      options:[
+        {t:"核對這份紀錄是哪一種日子：治療那幾天、放療期間實際吃多少，應酬的日子和一般的日子差多少", v:"correct", hl:["est","tx","hx","app"],
+         fb:"病人回想的飲食，常常是狀況好時的典型一天。癌症治療有週期，打藥後或放療期間可能有幾天吃得很少；應酬的日子和在家的日子也可能差很多。先確認這份紀錄能不能代表他的每一天。",
+         extra:"可以這樣問：「上次治療完那幾天，吃的和現在一樣嗎？」「一個星期裡，像這樣吃的有幾天？」也順便問吞嚥會不會痛、有沒有腹瀉，這些都是放療和藥物常見的影響。"},
+        {t:"既然吃得夠還在瘦，直接加營養補充品，每天兩罐", v:"partial", hl:["est","wt"],
+         fb:"補充品之後可能用得上。但原因還沒找到就一直加熱量，如果問題出在吃進去之後的流失或消耗，加再多也追不上。"},
+        {t:"熱量已經超過需求，體重下降是癌症造成的，營養介入幫不上忙", v:"wrong", hl:["wt","tx"],
+         fb:"腫瘤確實可能是原因之一，但這不代表沒有事情可以做。還沒有排除可以處理的原因就下結論，會讓病人錯過改善的機會。"},
+        {t:"請他把白飯換成糙米、甜麵包換成全麥，改善血糖", v:"partial", hl:["a1c","lu","bf"],
+         fb:"食物品質可以調整，但不是現在的重點。高纖食物比較有飽足感，對一位需要多吃的病人，可能反而讓總量變少。"}
+      ]
+    },
+    {
+      step:"第三步",
+      scene:"同一次門診｜假設核對之後，他實際吃的量確實接近紀錄",
+      title:"吃得多，卻一直瘦",
+      ask:"食慾好、吃得多，體重卻持續下降。回頭看檢驗趨勢和用藥，你注意到什麼？接下來怎麼做？",
+      options:[
+        {t:"體重下降就是癌症惡病質，直接給高熱量高蛋白飲食建議", v:"partial", hl:["wt","tx","app"],
+         fb:"惡病質可能是原因之一，高熱量高蛋白的方向也沒有錯。但惡病質的病人通常食慾不好，他卻是食慾好、吃得多。而且 HbA1c 三個月內從 6.2% 升到 9.0%，這件事也需要解釋。"},
+        {t:"把三件事連起來看：HbA1c 三個月從 6.2% 升到 9.0%、體重持續下降、正在使用 SGLT2 抑制劑；問有沒有多尿口渴，寫進紀錄，請他盡快回診向醫師確認降血糖用藥", v:"correct", hl:["a1c","glu","rx","wt","app","tx"],
+         fb:"血糖控制快速惡化時，糖會從尿液流失，吃進去的熱量留不住，這本身就會讓人吃得多卻變瘦。SGLT2 抑制劑的作用正是讓糖從尿液排出，每天大約多流失 200–300 大卡，對一位需要保住體重的病人是反方向。另外，已經用了四種口服藥，HbA1c 還在三個月內上升近 3 個百分點，要想到胰島素可能不足。他接受過免疫治療，這類藥物少數會引起新的糖尿病；治療過程中使用類固醇也會讓血糖升高。",
+         extra:"用藥要不要調整由醫師決定。營養師的工作是把「吃得夠、體重卻掉、HbA1c 持續上升」這三個事實寫清楚，讓病人帶去診間。使用 SGLT2 抑制劑的人如果出現噁心嘔吐、腹痛、異常疲倦或呼吸變喘，即使血糖不是很高，也可能是酮酸中毒，要請他不要等回診，盡快就醫。如果離他下次看診還很久，這就是值得直接打電話到診間的情況。"},
+        {t:"HbA1c 9.0%，請他先暫停應酬和水果，把血糖降下來再談體重", v:"wrong", hl:["a1c","hx","wt"],
+         fb:"這是把順序放反了。先限制飲食，體重會繼續掉。他已經用了四種降血糖藥，血糖還在快速上升，光靠少吃不太可能降得下來。"},
+        {t:"請他每天量體重並記錄，下次回診再判斷", v:"partial", hl:["wt"],
+         fb:"體重紀錄有用，可以一起做。但只觀察、不找原因，等於再讓他瘦一個月。"}
+      ]
+    },
+    {
+      step:"第四步",
+      scene:"同一次門診｜給飲食建議",
+      title:"今天讓他帶什麼回去",
+      ask:"用藥的問題已經請他盡快向醫師確認。這次門診的飲食建議，你怎麼給？",
+      options:[
+        {t:"照糖尿病飲食：每餐主食減為 3 份，甜食全部避免", v:"wrong", hl:["lu","di","bf","wt","rx"],
+         fb:"主食減半，一天大約少掉 400 大卡以上。對一位半年掉 13.6% 體重的癌症病人，這個建議的傷害大於好處。使用 SGLT2 抑制劑時大幅減少醣類，也會增加酮酸中毒的風險。"},
+        {t:"高熱量高蛋白，血糖先不用管，想吃什麼就吃什麼", v:"partial", hl:["a1c","wt"],
+         fb:"保住體重的方向是對的，也比過度限制好。但 HbA1c 9.0% 的高血糖本身就在讓他流失熱量，也會增加感染風險。血糖還是要顧，只是不用「少吃」的方式。"},
+        {t:"維持目前的熱量，不減主食和肉；血糖用分配和替換來處理，並約定追蹤體重", v:"correct", hl:["est","a1c","bf","lu","di","wt","uacr"],
+         fb:"他吃得夠，這一點要保住並且肯定他。HbA1c 9.0% 需要的是治療上的調整，不是讓一位正在變瘦的癌症病人少吃。飲食上從不影響總量的地方下手：主食分散到各餐，不要集中在午晚兩餐；早餐的甜麵包換成有蛋白質的選擇；避免含糖飲料。蛋白質他已經吃到 1.7 g/kg，考慮到白蛋白尿，不需要再往上加。",
+         extra:"ESPEN 對癌症病人的建議是熱量每天 25–30 kcal/kg、蛋白質超過 1 g/kg、可到 1.5 g/kg。他已經吃到這個量以上還在瘦，所以確認原因和追蹤體重，比再給一個數字重要。等體重穩定、癌症治療告一段落，再回頭談蛋白質和腎臟的長期目標。"},
+        {t:"用糖尿病專用配方取代其中一餐，穩定血糖", v:"wrong", hl:["lu","di","est"],
+         fb:"他一餐正餐的熱量遠高於一罐配方。用配方取代正餐，總熱量會下降。配方如果要用，應該是在正餐之外額外補充。"}
+      ]
+    }
+  ],
+  rulesTitle:"這個個案的判斷重點",
+  rules:[
+    "<strong>多重診斷時，先問哪一個診斷決定現在的優先順序。</strong>癌症治療中又在掉體重，保住體重優先於糖尿病和腎臟病的飲食限制。",
+    "<strong>看趨勢，不要只看單一數值。</strong>HbA1c 三個月從 6.2% 到 9.0%，比任何一次的數字都重要。",
+    "<strong>吃得多卻一直瘦，先看血糖和用藥。</strong>高血糖會讓熱量從尿液流失，SGLT2 抑制劑也會。",
+    "<strong>血糖要靠治療降下來，不是靠正在變瘦的病人少吃。</strong>營養師把事實寫清楚，讓病人帶去問醫師。",
+    "<strong>限制要看時機。</strong>他有白蛋白尿，但 eGFR 沒有下降、體重正在快速流失，現在不是限制蛋白質的時候。肌肉量少時，eGFR 還可能被高估。"
+  ],
+  refs:[
+    ["ESPEN 2021｜癌症臨床營養實務指引（熱量 25–30 kcal/kg、蛋白質 1.0–1.5 g/kg）", "https://doi.org/10.1016/j.clnu.2021.02.005"],
+    ["美國 FDA｜SGLT2 抑制劑與酮酸中毒的用藥安全通告", "https://www.fda.gov/drugs/drug-safety-and-availability/fda-revises-labels-sglt2-inhibitors-diabetes-include-warnings-about-too-much-acid-blood-and-serious"],
+    ["ASCO 2021｜免疫檢查點抑制劑相關不良反應處置指引（含甲狀腺與糖尿病）", "https://pubmed.ncbi.nlm.nih.gov/34724392/"],
+    ["KDIGO 2022｜糖尿病合併慢性腎臟病指引（個別化 HbA1c 目標、蛋白質建議）", "https://kdigo.org/wp-content/uploads/2023/12/KDIGO-2022-Diabetes-Guideline.pdf"],
+    ["KDIGO 2024｜慢性腎臟病評估與處置指引（蛋白質 0.8 g/kg、衰弱高齡者的目標）", "https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf"]
+  ],
+  refNote:"",
+  closing:"他說自己胃口很好。對癌症病人來說，這是很珍貴的條件，飲食建議不應該把它限制掉。"
+}
+];
+
+/* ───────── 引擎 ───────── */
+let state = null;
+const $ = id => document.getElementById(id);
+const letters="ABCDE";
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function renderHome(){
+  $("cases").innerHTML = cases.map(c=>`<button class="case" data-id="${c.id}">
+    <h3>${esc(c.name)}</h3><div class="who">${esc(c.who)}</div>
+    <div class="tags">${c.tags.map(t=>`<span class="${t[1]}">${esc(t[0])}</span>`).join("")}${DONE.has(c.id)?'<span class="donetag">已看診</span>':""}</div>
+    <p>${esc(c.blurb)}</p><div class="go">開始練習 →</div></button>`).join("");
+  $("cases").querySelectorAll(".case").forEach(b=>b.addEventListener("click",()=>go(b.dataset.id)));
+}
+
+function go(id){
+  try{ location.hash = id ? "#"+id : ""; }catch(e){}
+  show(id);
+}
+
+let view="";
+function show(id){
+  const isSum = id==="summary";
+  const c = isSum ? null : cases.find(x=>x.id===id);
+  view = isSum ? "summary" : (c ? c.id : "");
+  $("home").hidden = !!c || isSum;
+  $("play").hidden = !c;
+  $("overall").hidden = !isSum;
+  $("back").hidden = !c && !isSum;
+  if(isSum){ state=null; $("steps").innerHTML=""; renderOverall(); window.scrollTo(0,0); return; }
+  if(!c){ state=null; $("steps").innerHTML=""; renderLobby(); return; }
+  $("who").textContent = c.who;
+  start(c);
+}
+
+function start(c){
+  state = {c, i:0, chart:c.baseChart(), tried:[], first:[], firstPick:[], done:false, hl:[]};
+  renderAll();
+}
+
+function renderSteps(){
+  const rounds=state.c.rounds;
+  const labels = rounds.map(r=>r.step).concat("總結");
+  const cur = state.done ? rounds.length : state.i;
+  $("steps").innerHTML = labels.map((l,idx)=>
+    `<li class="${idx===cur?'now':idx<cur?'done':''}"${idx===cur?' aria-current="step"':''}>${l}</li>`).join("");
+}
+
+function renderChart(){
+  const flagTxt={H:"偏高",L:"偏低",new:"新發現"};
+  let html="";
+  for(const g of state.chart){
+    html+=`<div class="grp"><h3>${g.name}</h3>`;
+    for(const r of g.rows){
+      const hl = state.hl.includes(r.k) ? " hl":"";
+      const ch = r.changed ? " changed":"";
+      html+=`<div class="row${hl}${ch}"><span class="l">${r.l}</span><span class="v">${esc(r.v)}</span>${r.f?`<span class="f ${r.f}">${flagTxt[r.f]}</span>`:"<span></span>"}</div>`;
+    }
+    html+="</div>";
+  }
+  html+=`<div class="quote"><b>${state.c.quoteLabel}</b>${state.c.quote}</div>`;
+  $("chartBody").innerHTML=html;
+}
+
+function renderRound(){
+  const rounds=state.c.rounds, r = rounds[state.i];
+  const tried = state.tried;
+  const last = tried.length ? r.options[tried[tried.length-1]] : null;
+  const solved = last && last.v==="correct";
+  let html = `<p class="scene">${r.scene}</p><h2>${r.title}</h2><p class="ask">${r.ask}</p><div class="opts">`;
+  r.options.forEach((o,idx)=>{
+    const was = tried.includes(idx);
+    let cls = was ? o.v : "";
+    if(solved && !was) cls="faded";
+    html+=`<button class="opt ${cls}" data-i="${idx}" ${was||solved?"disabled":""}><span class="key">${letters[idx]}</span><span>${esc(o.t)}</span></button>`;
+  });
+  html+="</div>";
+  if(last){
+    const vt = {correct:"這是最優先的一步",partial:"有道理，但不是現在最優先",wrong:"這一步可能讓情況更糟"}[last.v];
+    html+=`<div class="fb ${last.v}"><div class="verdict">${vt}</div><p>${last.fb}</p>${last.extra?`<p class="reveal">${last.extra}</p>`:""}</div>`;
+    html+=`<div class="actions">${solved
+      ? `<button class="btn" id="next">${state.i<rounds.length-1?"進入下一步":"看總結"}</button>`
+      : `<span style="color:var(--muted);font-size:.9rem;align-self:center">病歷摘要裡標黃的是這一步的關鍵資料，再選一次看看。</span>`}</div>`;
+  }
+  const stage=$("stage");
+  stage.innerHTML=html;
+  stage.querySelectorAll(".opt:not(:disabled)").forEach(b=>b.addEventListener("click",()=>choose(+b.dataset.i)));
+  const nx=$("next"); if(nx){nx.addEventListener("click",next); nx.focus();}
+}
+
+function choose(idx){
+  const r=state.c.rounds[state.i], o=r.options[idx];
+  if(!state.tried.length){ state.first[state.i]=o.v==="correct"; state.firstPick[state.i]=idx; }
+  state.tried.push(idx);
+  state.hl=(o.hl||[]).slice();
+  if(o.v==="correct" && o.reveal){ const k=o.reveal(state.chart); if(k) state.hl=state.hl.concat(k); }
+  renderChart(); renderRound();
+}
+
+function next(){
+  const rounds=state.c.rounds;
+  state.hl=[]; state.tried=[];
+  state.chart.forEach(g=>g.rows.forEach(r=>r.changed=false));
+  if(state.i<rounds.length-1){
+    state.i++;
+    const r=rounds[state.i];
+    if(r.update) r.update(state.chart);
+  } else { state.done=true; }
+  renderAll();
+  $("stage").scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"});
+}
+
+function renderSummary(){
+  const c=state.c, rounds=c.rounds;
+  markDone(c.id);
+  recordResult(c.id);
+  const n = state.first.filter(Boolean).length;
+  let html=`<p class="scene">總結</p><h2>${esc(c.name)}這一路的判斷</h2>
+  <div class="score"><span class="n">${n} / ${rounds.length}</span><span>題第一次就選到最優先</span></div>
+  <ul class="path">`;
+  rounds.forEach((r,idx)=>{
+    const pick=r.options[state.firstPick[idx]];
+    const best=r.options.find(o=>o.v==="correct");
+    html+=`<li><b>${r.step}</b>｜你先選：${esc(pick.t)}${state.first[idx]?"（最優先）":`<br>最優先：${esc(best.t)}`}</li>`;
+  });
+  html+=`</ul><h3>${c.rulesTitle}</h3>
+  <ol class="rules">${c.rules.map(x=>`<li>${x}</li>`).join("")}</ol>
+  <p style="margin-top:14px">${c.closing}</p>
+  <h3 style="margin-top:22px">參考依據</h3>
+  <ul class="refs">${c.refs.map(r=>`<li><a href="${r[1]}">${esc(r[0])}</a></li>`).join("")}</ul>
+  ${c.refNote?`<p class="refnote">${esc(c.refNote)}</p>`:""}
+  <p class="refnote">連結為指引原文或官方摘要。個案回饋中的臨床判斷，仍請依院內規範與最新版本指引確認。</p>
+  <div class="actions"><button class="btn ghost" id="again">重新練習</button><button class="btn" id="others">回候診區</button><button class="btn ghost" id="toSum2">結束練習，看總結</button></div>`;
+  $("stage").innerHTML=html;
+  $("again").addEventListener("click",()=>start(c));
+  $("others").addEventListener("click",()=>go(""));
+  $("toSum2").addEventListener("click",()=>go("summary"));
+}
+
+function renderAll(){ renderSteps(); renderChart(); state.done?renderSummary():renderRound(); }
+
+/* ───────── 候診區（2D 場景） ───────── */
+const LOOK={
+  chen:{q:"怎麼吃才不會洗腎？", skin:"#F2CBA8", hair:"greyShort", shirt:"#7FA68A", pants:"#59636E", brow:"#9A9A9A", glasses:true, cane:true},
+  lin:{q:"營養品要怎麼調整？", skin:"#EBC19E", hair:"cap", cap:"#5C6F8A", shirt:"#B58C70", pants:"#4B505A", brow:"#BBBBBB", companion:true},
+  taxi:{q:"我吃很少，怎麼會胖？", skin:"#E2B48E", hair:"blackShort", shirt:"#E8B931", pants:"#3E4A5C", brow:"#2B2B2B", cup:true, wide:true},
+  truck:{q:"開車時會手抖……", skin:"#DDAE86", hair:"blackShort", shirt:"#5878A8", vest:true, pants:"#3A3A3A", brow:"#2B2B2B", can:true},
+  wang:{q:"醫生說我控制得很好", skin:"#F3D0B2", hair:"greyBun", shirt:"#C9809C", skirt:"#6D5A7A", brow:"#AAAAAA", bag:true, cane:true},
+  zhang:{q:"胃口很好，怎麼一直瘦？", skin:"#E6BE9C", hair:"beanie", beanie:"#3F6E73", shirt:"#7B8794", pants:"#454C55", brow:"#2B2B2B", slim:true}
+};
+const MAX_SEATS=6;
+const PAL=["#7FA68A","#B58C70","#E8B931","#5878A8","#C9809C","#7B8794","#8E7CC3","#D9825B"];
+/* 沒有指定造型的新個案，依年齡、性別自動產生一個 */
+function genLook(c){
+  const i=cases.indexOf(c), female=/女/.test(c.who||""), m=(c.who||"").match(/(\d+)\s*歲/), old=(m?+m[1]:60)>=65;
+  const q=((c.quote||"").replace(/[「」"]/g,"").split(/[，。？！,?!]/)[0]||c.name).slice(0,12);
+  return {q, skin:["#F2CBA8","#E6BE9C","#DDAE86","#F0C8A6"][i%4], hair:female?(old?"greyBun":"blackLong"):(old?"greyShort":"blackShort"),
+    shirt:PAL[i%PAL.length], pants:"#4B505A", skirt:female?"#6D5A7A":"", brow:old?"#AAAAAA":"#2B2B2B"};
+}
+function lookOf(c){ return LOOK[c.id]||genLook(c); }
+/* 候診順序：還沒看過的病人依號碼排隊，最前面的坐在最靠近診間的位子，最多六位 */
+const FRONT_X=812;
+function layout(){
+  const waiting=cases.filter(c=>!DONE.has(c.id));
+  const q=waiting.slice(0,MAX_SEATS), pos={};
+  let x=FRONT_X-(q.length&&lookOf(q[0]).companion?68:0);
+  q.forEach((c,i)=>{ if(i>0) x-=lookOf(c).companion?192:128; pos[c.id]=x; });
+  return {q,pos,more:waiting.length-q.length};
+}
+let lastPos={};
+const SEAT_Y=380, DOOR_X=1085;
+const DONE_KEY="pgyClinicDone";
+let DONE=new Set();
+try{ JSON.parse(localStorage.getItem(DONE_KEY)||"[]").forEach(x=>DONE.add(x)); }catch(e){}
+function saveDone(){ try{ localStorage.setItem(DONE_KEY, JSON.stringify([...DONE])); }catch(e){} }
+function markDone(id){ DONE.add(id); saveDone(); }
+let sel=null, walking=false;
+
+function hairSVG(L){
+  const cap=`M-24,-100 Q-25,-127 0,-127 Q25,-127 24,-100 Q22,-112 12,-114 Q0,-118 -12,-114 Q-22,-112 -24,-100Z`;
+  switch(L.hair){
+    case "greyShort": return `<path d="${cap}" fill="#CFCFCF"/>`;
+    case "blackShort": return `<path d="${cap}" fill="#2E2A28"/>`;
+    case "greyBun": return `<circle cx="0" cy="-128" r="10" fill="#D9D6D3"/><path d="${cap}" fill="#D9D6D3"/>`;
+    case "blackLong": return `<path d="M-25,-96 Q-27,-128 0,-128 Q27,-128 25,-96 L25,-78 Q20,-92 17,-108 Q0,-116 -17,-108 Q-20,-92 -25,-78Z" fill="#2E2A28"/>`;
+    case "cap": return `<path d="M-24,-100 q-3,7 1,12 M24,-100 q3,7 -1,12" stroke="#CCCCCC" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-25,-104 Q-25,-131 0,-131 Q25,-131 25,-104Z" fill="${L.cap}"/><ellipse cx="8" cy="-104" rx="32" ry="5" fill="#45556D"/>`;
+    case "beanie": return `<path d="M-26,-102 Q-26,-135 0,-135 Q26,-135 26,-102Z" fill="${L.beanie}"/><rect x="-27" y="-112" width="54" height="10" rx="5" fill="#2F5559"/>`;
+  }
+  return "";
+}
+function faceSVG(L, cy){
+  let s=`<path d="M-13,${cy-8} q5,-3 10,0 M3,${cy-8} q5,-3 10,0" stroke="${L.brow}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  s+=`<circle cx="-8" cy="${cy}" r="2.6" fill="#2B2B2B"/><circle cx="8" cy="${cy}" r="2.6" fill="#2B2B2B"/>`;
+  s+=`<circle cx="-14" cy="${cy+8}" r="4" fill="#F09A92" opacity=".45"/><circle cx="14" cy="${cy+8}" r="4" fill="#F09A92" opacity=".45"/>`;
+  s+=`<path d="M-6,${cy+12} Q0,${cy+16} 6,${cy+12}" stroke="#7A4A3A" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  if(L.glasses) s+=`<g fill="none" stroke="#5A4A3A" stroke-width="1.8"><circle cx="-8" cy="${cy}" r="7"/><circle cx="8" cy="${cy}" r="7"/><path d="M-1,${cy} h2"/></g>`;
+  return s;
+}
+/* 坐姿人物，原點在座位表面中央 */
+function person(L){
+  const W=L.wide?60:L.slim?42:50, hw=W/2;
+  let s="";
+  if(L.cane) s+=`<path d="M${hw+12},-16 L${hw+18},66" stroke="#6B4F3A" stroke-width="4" stroke-linecap="round"/><path d="M${hw+12},-16 q-2,-9 -11,-7" stroke="#6B4F3A" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  const legC=L.skirt?L.skin:L.pants;
+  s+=`<rect x="-17" y="6" width="13" height="58" rx="5" fill="${legC}"/><rect x="4" y="6" width="13" height="58" rx="5" fill="${legC}"/>`;
+  s+=`<ellipse cx="-12" cy="65" rx="11" ry="5.5" fill="#3A2E2A"/><ellipse cx="12" cy="65" rx="11" ry="5.5" fill="#3A2E2A"/>`;
+  s+= L.skirt ? `<rect x="${-hw-2}" y="-8" width="${W+4}" height="40" rx="10" fill="${L.skirt}"/>`
+              : `<rect x="${-hw+1}" y="-8" width="${W-2}" height="22" rx="9" fill="${L.pants}"/>`;
+  s+=`<rect x="${-hw}" y="-72" width="${W}" height="70" rx="18" fill="${L.shirt}"/>`;
+  if(L.vest) s+=`<path d="M${-hw},-58 Q${-hw},-72 ${-hw+12},-72 L-7,-72 L-7,-4 L${-hw+8},-4 Q${-hw},-4 ${-hw},-14Z" fill="#F08A24"/><path d="M${hw},-58 Q${hw},-72 ${hw-12},-72 L7,-72 L7,-4 L${hw-8},-4 Q${hw},-4 ${hw},-14Z" fill="#F08A24"/><rect x="${-hw}" y="-34" width="${W}" height="5" fill="#F4F1C9"/>`;
+  s+=`<path d="M-9,-72 L0,-60 L9,-72" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  s+=`<rect x="${-hw-8}" y="-64" width="13" height="52" rx="6" fill="${L.vest?"#F08A24":L.shirt}"/><rect x="${hw-5}" y="-64" width="13" height="52" rx="6" fill="${L.vest?"#F08A24":L.shirt}"/>`;
+  if(L.bag) s+=`<path d="M-11,-14 q11,-17 22,0" fill="none" stroke="#7A4B2A" stroke-width="3"/><rect x="-17" y="-14" width="34" height="22" rx="5" fill="#9C5B34"/>`;
+  if(L.cup) s+=`<path d="M${hw+4},-36 L${hw+9},-50" stroke="#E0533D" stroke-width="3" stroke-linecap="round"/><path d="M${hw-7},-36 h22 l-3,26 h-16Z" fill="#F7E6C4" stroke="#8A6D3B" stroke-width="1.5"/><rect x="${hw-5}" y="-26" width="18" height="6" fill="#C98B4A"/>`;
+  if(L.can) s+=`<rect x="${hw-6}" y="-32" width="15" height="23" rx="3" fill="#D64545"/><rect x="${hw-6}" y="-27" width="15" height="5" fill="#FFFFFF" opacity=".8"/>`;
+  s+=`<circle cx="${-hw-1}" cy="-11" r="7" fill="${L.skin}"/><circle cx="${hw+1}" cy="-11" r="7" fill="${L.skin}"/>`;
+  s+=`<rect x="-6" y="-80" width="12" height="10" fill="${L.skin}"/>`;
+  s+=`<circle cx="-24" cy="-97" r="5" fill="${L.skin}"/><circle cx="24" cy="-97" r="5" fill="${L.skin}"/><circle cx="0" cy="-99" r="24" fill="${L.skin}"/>`;
+  s+=hairSVG(L)+faceSVG(L,-98);
+  return s;
+}
+/* 站姿營養師，原點在地板 */
+function dietitian(){
+  let s=`<ellipse cx="0" cy="2" rx="38" ry="7" fill="rgba(0,0,0,.08)"/>`;
+  s+=`<rect x="-16" y="-80" width="13" height="76" rx="5" fill="#3E4A5C"/><rect x="3" y="-80" width="13" height="76" rx="5" fill="#3E4A5C"/>`;
+  s+=`<ellipse cx="-11" cy="-3" rx="11" ry="5.5" fill="#2E2A28"/><ellipse cx="11" cy="-3" rx="11" ry="5.5" fill="#2E2A28"/>`;
+  s+=`<rect x="-38" y="-152" width="13" height="64" rx="6" fill="#FFFFFF" stroke="#C9D6D4" stroke-width="2"/>`;
+  s+=`<rect x="-30" y="-162" width="60" height="98" rx="16" fill="#FFFFFF" stroke="#C9D6D4" stroke-width="2"/>`;
+  s+=`<path d="M-11,-162 L0,-143 L11,-162Z" fill="#1D5C63"/><path d="M0,-143 L0,-66" stroke="#C9D6D4" stroke-width="2"/>`;
+  s+=`<rect x="-24" y="-136" width="15" height="10" rx="2" fill="#1D5C63"/><rect x="-24" y="-98" width="16" height="12" rx="2" fill="none" stroke="#C9D6D4" stroke-width="2"/>`;
+  s+=`<rect x="12" y="-124" width="30" height="40" rx="3" fill="#C98B4A"/><rect x="15" y="-118" width="24" height="32" fill="#FFFFFF"/><path d="M18,-110 h18 M18,-103 h18 M18,-96 h12" stroke="#9FB0B0" stroke-width="2"/><rect x="21" y="-127" width="12" height="6" rx="2" fill="#8A8A8A"/>`;
+  s+=`<rect x="25" y="-152" width="13" height="46" rx="6" fill="#FFFFFF" stroke="#C9D6D4" stroke-width="2"/>`;
+  s+=`<circle cx="-31" cy="-86" r="7" fill="#F0C8A6"/><circle cx="31" cy="-104" r="7" fill="#F0C8A6"/>`;
+  s+=`<rect x="-6" y="-170" width="12" height="10" fill="#F0C8A6"/>`;
+  s+=`<circle cx="-25" cy="-185" r="5" fill="#F0C8A6"/><circle cx="25" cy="-185" r="5" fill="#F0C8A6"/><circle cx="0" cy="-187" r="25" fill="#F0C8A6"/>`;
+  s+=`<path d="M-27,-180 Q-31,-216 0,-216 Q31,-216 27,-180 L27,-164 Q23,-172 21,-190 Q8,-200 -6,-194 Q-20,-198 -22,-184 L-27,-164Z" fill="#3B2A24"/>`;
+  s+=faceSVG({brow:"#3B2A24"},-184);
+  return s;
+}
+function bubble(x,y,text,cls){
+  const w=Math.max(80,[...text].length*16+30), h=38;
+  return `<g class="${cls||""}" pointer-events="none"><rect x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" rx="12" fill="#FFFFFF" stroke="#1D5C63" stroke-width="2"/><path d="M${x-8},${y-1} L${x},${y+11} L${x+8},${y-1}" fill="#FFFFFF" stroke="#1D5C63" stroke-width="2" stroke-linejoin="round"/><rect x="${x-9}" y="${y-4}" width="18" height="5" fill="#FFFFFF"/><text x="${x}" y="${y-13}" text-anchor="middle" font-size="16" font-weight="700" fill="#1C2B2D">${esc(text)}</text></g>`;
+}
+function numTag(n, done){
+  return done
+    ? `<g transform="translate(0,-160)"><circle r="16" fill="#2F7A4B"/><path d="M-7,0 l5,5 l9,-10" stroke="#FFFFFF" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`
+    : `<g transform="translate(0,-160)"><circle r="16" fill="#FFFFFF" stroke="#1D5C63" stroke-width="2.5"/><text y="6" text-anchor="middle" font-size="16" font-weight="700" fill="#1D5C63">${n}</text></g>`;
+}
+function stamp(){
+  return `<g transform="translate(0,-40) rotate(-12)" pointer-events="none" opacity=".88"><rect x="-38" y="-15" width="76" height="30" rx="6" fill="rgba(255,255,255,.75)" stroke="#B42318" stroke-width="2.5"/><text y="7" text-anchor="middle" font-size="17" font-weight="700" fill="#B42318">已看診</text></g>`;
+}
+
+function renderScene(){
+  const svg=$("scene"); if(!svg) return;
+  let s=`<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#1D5C63" flood-opacity=".55"/></filter></defs>`;
+  // 牆面與地板
+  s+=`<rect width="1200" height="520" fill="#EAF2EF"/><rect y="372" width="1200" height="78" fill="#D7E6E1"/><rect y="370" width="1200" height="5" fill="#C2D6CF"/>`;
+  s+=`<rect y="450" width="1200" height="70" fill="#CBD9D4"/>`;
+  for(let x=0;x<1200;x+=100) s+=`<path d="M${x},450 L${x-26},520" stroke="#BCCCC6" stroke-width="2"/>`;
+  s+=`<path d="M0,486 H1200" stroke="#BCCCC6" stroke-width="2"/>`;
+  // 叫號燈
+  const called = sel ? `請 ${cases.findIndex(c=>c.id===sel)+1} 號` : "候診中";
+  s+=`<rect x="70" y="52" width="210" height="86" rx="12" fill="#1C2B2D"/><text x="175" y="78" text-anchor="middle" font-size="14" fill="#9FB0B0">營養門診 叫號</text><text x="175" y="120" text-anchor="middle" font-size="32" font-weight="700" fill="#FFC857">${called}</text>`;
+  // 海報：均衡餐盤
+  s+=`<rect x="360" y="56" width="170" height="150" rx="8" fill="#FFFFFF" stroke="#C2D6CF" stroke-width="2"/><text x="445" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="#1D5C63">我的餐盤</text>`;
+  s+=`<circle cx="445" cy="140" r="46" fill="#F4F1E8" stroke="#C2D6CF" stroke-width="2"/><path d="M445,140 L445,94 A46,46 0 0 1 491,140Z" fill="#9CC5A1"/><path d="M445,140 L491,140 A46,46 0 0 1 445,186Z" fill="#F2C57C"/><path d="M445,140 L445,186 A46,46 0 0 1 399,140Z" fill="#E59A8C"/><path d="M445,140 L399,140 A46,46 0 0 1 445,94Z" fill="#A8C7E6"/>`;
+  // 時鐘
+  s+=`<circle cx="640" cy="104" r="34" fill="#FFFFFF" stroke="#1D5C63" stroke-width="4"/><path d="M640,104 L640,82 M640,104 L656,112" stroke="#1C2B2D" stroke-width="4" stroke-linecap="round"/><circle cx="640" cy="104" r="3.5" fill="#1C2B2D"/>`;
+  // 診間門
+  const open = walking;
+  s+=`<rect x="992" y="110" width="186" height="42" rx="8" fill="#1D5C63"/><text x="1085" y="138" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">營養諮詢室</text>`;
+  s+=`<rect x="1010" y="168" width="150" height="282" fill="#FFFFFF" stroke="#C2D6CF" stroke-width="3"/><rect x="1020" y="178" width="130" height="272" fill="#F6E7C8"/>`;
+  s+= open ? `<path d="M1020,178 L1048,190 L1048,440 L1020,450Z" fill="#9CC5C0" stroke="#7FAFA9" stroke-width="2"/>`
+           : `<rect id="doorPanel" x="1020" y="178" width="130" height="272" fill="#9CC5C0"/><rect x="1040" y="200" width="90" height="70" rx="6" fill="#C6E0DC"/><circle cx="1134" cy="320" r="6" fill="#5B6B6D"/>`;
+  // 長椅：椅背、椅腳、座面
+  s+=`<rect x="38" y="292" width="852" height="66" rx="12" fill="#C99B6E"/><rect x="38" y="292" width="852" height="10" rx="5" fill="#B5835A"/>`;
+  for(const x of [60,300,560,860]) s+=`<rect x="${x}" y="390" width="10" height="60" fill="#8A6A4E"/>`;
+  s+=`<rect x="30" y="372" width="868" height="18" rx="6" fill="#B5835A"/>`;
+  // 營養師
+  s+=`<g transform="translate(948,450)">${dietitian()}</g>`;
+  // 病人
+  const {q,pos,more}=layout();
+  q.forEach(c=>{
+    const L=lookOf(c), n=cases.indexOf(c)+1, on=sel===c.id;
+    s+=`<g class="pt${on?" sel":""}" data-id="${c.id}" tabindex="0" role="button" aria-label="${n} 號，${esc(c.name)}，${esc(L.q)}" transform="translate(${pos[c.id]},${SEAT_Y})">`;
+    s+=`<ellipse class="ring" cx="${L.companion?34:0}" cy="70" rx="${L.companion?78:44}" ry="9" fill="#1D5C63"/>`;
+    s+=`<g${on?' filter="url(#glow)"':""}>${person(L)}`;
+    if(L.companion) s+=`<g transform="translate(68,4) scale(.94)">${person({skin:"#F0C8A6",hair:"blackLong",shirt:"#4FA3A5",pants:"#3E4A5C",brow:"#2B2B2B",slim:true})}</g>`;
+    s+=`</g>${numTag(n,false)}</g>`;
+  });
+  if(more>0) s+=`<g pointer-events="none"><rect x="36" y="468" width="160" height="32" rx="16" fill="#FFFFFF" stroke="#1D5C63" stroke-width="2"/><text x="116" y="490" text-anchor="middle" font-size="15" font-weight="700" fill="#1D5C63">後面還有 ${more} 位</text></g>`;
+  // 對話框
+  if(sel && pos[sel]!==undefined){
+    s+=bubble(Math.min(Math.max(pos[sel],120),860), SEAT_Y-192, lookOf(cases.find(c=>c.id===sel)).q);
+    s+=bubble(948,230,"下一位請進～","dt");
+  } else if(!q.length){
+    s+=bubble(948,230,"今天辛苦了！","dt");
+  } else {
+    s+=bubble(948,230,"今天先看哪一位？","dt");
+  }
+  svg.innerHTML=s;
+  slideQueue(pos);
+}
+
+/* 有人看完離席後，其他病人往診間方向挪 */
+function slideQueue(pos){
+  const svg=$("scene"), moves=[];
+  if(!walking && svg && svg.querySelectorAll) svg.querySelectorAll(".pt").forEach(g=>{
+    const id=g.dataset.id, from=lastPos[id], to=pos[id];
+    if(from!==undefined && to!==undefined && from!==to) moves.push({g,from,to});
+  });
+  lastPos=Object.assign({},pos);
+  if(!moves.length || reduced()) return;
+  moves.forEach(m=>m.g.setAttribute("transform",`translate(${m.from},${SEAT_Y})`));
+  const dur=700, t0=performance.now();
+  function step(now){
+    const t=Math.min(1,(now-t0)/dur), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    moves.forEach(m=>m.g.setAttribute("transform",`translate(${m.from+(m.to-m.from)*e},${SEAT_Y-Math.abs(Math.sin(t*Math.PI*3))*8})`));
+    if(t<1) requestAnimationFrame(step);
+  }
+  setTimeout(()=>requestAnimationFrame(step),250);
+}
+
+function renderCall(){
+  const box=$("call"); if(!box) return;
+  const c=cases.find(x=>x.id===sel);
+  if(!c){
+    if(!layout().q.length){
+      box.innerHTML=`<div class="alldone"><h3>今天的病人都看完了！</h3><p>來看看這次門診的整體表現，以及六個個案共通的判斷原則。</p><div class="actions"><button class="btn" id="toSum">看今日總結</button></div></div>`;
+      $("toSum").addEventListener("click",()=>go("summary"));
+    } else {
+      box.innerHTML=`<p class="hint">點一位候診的病人，看看他今天為什麼來。看完的病人會離開候診區，列在下方「已看診」。</p>${DONE.size?`<div class="endrow"><span>想先停在這裡？</span><button class="btn ghost" id="toSum">結束練習，看總結</button></div>`:""}`;
+      const t=$("toSum"); if(t) t.addEventListener("click",()=>go("summary"));
+    }
+    return;
+  }
+  const n=cases.indexOf(c)+1;
+  box.innerHTML=`<div class="callhead"><span class="num">${n} 號</span><h3>${esc(c.name)}</h3><span class="who">${esc(c.who)}</span></div>
+    <div class="tags">${c.tags.map(t=>`<span class="${t[1]}">${esc(t[0])}</span>`).join("")}${DONE.has(c.id)?'<span class="donetag">已看診</span>':""}</div>
+    <p>${esc(c.blurb)}</p>
+    <div class="actions"><button class="btn" id="enter">請進診間</button><button class="btn ghost" id="unsel">換一位</button></div>`;
+  $("enter").addEventListener("click",()=>walkIn(c.id));
+  $("unsel").addEventListener("click",()=>{ sel=null; renderScene(); renderCall(); });
+}
+
+function renderProg(){
+  const p=$("prog"); if(!p) return;
+  p.innerHTML=`已看診 <b>${DONE.size}</b> / ${cases.length}${DONE.size?` <button class="linkbtn" id="clearDone">清除紀錄</button>`:""}`;
+  const b=$("clearDone"); if(b) b.addEventListener("click",()=>{ DONE.clear(); saveDone(); RESULTS={}; saveResults(); renderLobby(); });
+}
+
+function renderDone(){
+  const box=$("doneList"); if(!box) return;
+  const list=cases.filter(c=>DONE.has(c.id));
+  if(!list.length){ box.hidden=true; box.innerHTML=""; return; }
+  box.hidden=false;
+  box.innerHTML=`<h3>已看診（${list.length}）</h3><p class="sub">點一下可以再練習一次。</p><div class="donechips">${list.map(c=>`<button class="chip" data-id="${c.id}"><span class="ck" aria-hidden="true">✓</span>${cases.indexOf(c)+1} 號 ${esc(c.name)}<span class="cw">${esc(c.who.split("｜").slice(1).join("｜"))}</span></button>`).join("")}</div>`;
+  box.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>go(b.dataset.id)));
+}
+function renderLobby(){
+  if(sel && (DONE.has(sel) || layout().pos[sel]===undefined)) sel=null;
+  renderHome(); renderScene(); renderCall(); renderProg(); renderDone();
+  const w=$("sceneWrap"); if(w && w.scrollWidth>w.clientWidth) w.scrollLeft=w.scrollWidth;
+}
+
+function pick(id){
+  if(walking) return;
+  sel = sel===id ? null : id;
+  renderScene(); renderCall();
+  const g=$("scene").querySelector(`.pt[data-id="${id}"]`); if(g&&g.focus) g.focus({preventScroll:true});
+  const b=$("enter"); if(b && sel){ try{ $("call").scrollIntoView({behavior:reduced()?"auto":"smooth",block:"nearest"}); }catch(e){} }
+}
+
+function walkIn(id){
+  if(walking) return;
+  if(reduced()){ go(id); return; }
+  walking=true; renderScene();
+  const svg=$("scene"), g=svg.querySelector(`.pt[data-id="${id}"]`);
+  if(!g){ walking=false; go(id); return; }
+  svg.appendChild(g);
+  const x0=layout().pos[id], dur=1200, t0=performance.now();
+  const wrap=$("sceneWrap");
+  function step(now){
+    const t=Math.min(1,(now-t0)/dur), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    const x=x0+(DOOR_X-x0)*e, y=SEAT_Y-Math.abs(Math.sin(t*Math.PI*6))*12;
+    g.setAttribute("transform",`translate(${x},${y})`);
+    g.style.opacity = t>.78 ? String(1-(t-.78)/.22) : "1";
+    if(wrap && wrap.scrollWidth>wrap.clientWidth) wrap.scrollLeft=(wrap.scrollWidth-wrap.clientWidth)*e;
+    if(t<1) requestAnimationFrame(step);
+    else setTimeout(()=>{ walking=false; go(id); },180);
+  }
+  requestAnimationFrame(step);
+}
+
+(function bindScene(){
+  const svg=$("scene"); if(!svg) return;
+  svg.addEventListener("click",e=>{ const g=e.target.closest&&e.target.closest(".pt"); if(g) pick(g.dataset.id); });
+  svg.addEventListener("keydown",e=>{ const g=e.target.closest&&e.target.closest(".pt"); if(g&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); pick(g.dataset.id); } });
+})();
+
+
+/* ───────── 今日總結 ───────── */
+const RES_KEY="pgyClinicResults";
+let RESULTS={};
+try{ RESULTS=JSON.parse(localStorage.getItem(RES_KEY)||"{}")||{}; }catch(e){ RESULTS={}; }
+function saveResults(){ try{ localStorage.setItem(RES_KEY, JSON.stringify(RESULTS)); }catch(e){} }
+/* 只保留第一次完成的結果，重新練習不覆蓋 */
+function recordResult(id){
+  if(RESULTS[id] || !state) return;
+  const rounds=state.c.rounds;
+  RESULTS[id]={
+    first: rounds.map((r,i)=>!!state.first[i]),
+    risky: rounds.map((r,i)=>{ const o=r.options[state.firstPick[i]]; return !!(o && o.v==="wrong"); })
+  };
+  saveResults();
+}
+const CORE_RULES=[
+  ["先找今天就可能出事的事。","楊桃汁、血鉀 2.8、開車中低血糖、獨居長者清晨低血糖，都排在任何長期目標之前。","陳伯伯、林爺爺、許先生、王奶奶"],
+  ["紀錄和體重對不上時，相信體重。","紀錄夠卻在瘦，紀錄少卻在胖，都要回頭核對實際吃了什麼、哪一天的紀錄。","林爺爺、阿國、張先生"],
+  ["看數值和趨勢，不要看診斷名稱套衛教。","慢性腎臟病不等於限鉀限蛋白；HbA1c 漂亮或惡化，都要問為什麼。","林爺爺、王奶奶、張先生"],
+  ["營養師不調藥，但要把線索送到醫師手上。","寫進營養紀錄、請病人或家屬帶話，必要時才打電話到診間。","許先生、王奶奶、張先生"],
+  ["一次改一件做得到的事，衛教對象包含照顧者。","從最大、最容易換的來源下手；真正掌廚、餵食的人常常不是病人本人。","陳伯伯、林爺爺、阿國、王奶奶"]
+];
+function renderOverall(){
+  const box=$("overall");
+  const seen=cases.filter(c=>DONE.has(c.id)), left=cases.filter(c=>!DONE.has(c.id));
+  let tq=0, tc=0, tr=0, scored=0;
+  seen.forEach(c=>{ const r=RESULTS[c.id]; if(!r) return; scored++; tq+=r.first.length; tc+=r.first.filter(Boolean).length; tr+=r.risky.filter(Boolean).length; });
+  const pct = tq ? Math.round(tc/tq*100) : 0;
+  let h=`<div class="sumcard"><p class="scene">今日總結</p><h2>${left.length?"練習先停在這裡":"今天的門診結束了"}</h2>`;
+  if(!seen.length){
+    h+=`<p>還沒有完成任何個案。回到候診區，請一位病人進診間吧。</p><div class="actions"><button class="btn" id="sumBack">回候診區</button></div></div>`;
+    box.innerHTML=h; $("sumBack").addEventListener("click",()=>go("")); return;
+  }
+  h+=`<div class="stats">
+      <div class="stat"><span class="n">${seen.length}<small> / ${cases.length}</small></span><span class="l">完成的個案</span></div>
+      <div class="stat"><span class="n">${tq?pct+"<small>%</small>":"—"}</span><span class="l">第一次就選到最優先<br><small>${tc} / ${tq} 題</small></span></div>
+      <div class="stat${tr?" warn":""}"><span class="n">${tq?tr:"—"}<small>${tq?" 次":""}</small></span><span class="l">第一次選到<br>可能讓情況更糟的選項</span></div>
+    </div>`;
+  if(scored<seen.length) h+=`<p class="refnote">有 ${seen.length-scored} 個個案是在記錄功能加入前完成的，沒有列入統計。</p>`;
+  h+=`<h3>各個案</h3><table class="sumtable"><thead><tr><th>病人</th><th>第一次選對</th><th>選到有風險的選項</th><th></th></tr></thead><tbody>`;
+  seen.forEach(c=>{
+    const r=RESULTS[c.id], n=cases.indexOf(c)+1;
+    const marks = r ? r.first.map((ok,i)=>`<span class="mk ${ok?"ok":r.risky[i]?"bad":"mid"}" title="第 ${i+1} 步">${ok?"✓":r.risky[i]?"✕":"△"}</span>`).join("") : "—";
+    h+=`<tr><td><b>${n} 號 ${esc(c.name)}</b></td><td>${marks}${r?` <span class="cnt">${r.first.filter(Boolean).length}/${r.first.length}</span>`:""}</td><td>${r?r.risky.filter(Boolean).length+" 次":"—"}</td><td><button class="linkbtn" data-redo="${c.id}">再練一次</button></td></tr>`;
+  });
+  h+=`</tbody></table><p class="refnote">✓ 第一次就選到最優先；△ 有道理但不是最優先；✕ 可能讓情況更糟。統計以每個個案第一次完成的作答為準，重新練習不會覆蓋。</p>`;
+  if(left.length){
+    h+=`<h3>還在候診</h3><p class="leftlist">${left.map(c=>`${cases.indexOf(c)+1} 號 ${esc(c.name)}`).join("、")}</p>`;
+  }
+  h+=`<h3>這幾個個案共通的判斷原則</h3><ol class="rules">${CORE_RULES.map(r=>`<li><strong>${r[0]}</strong>${r[1]}<span class="from">（${r[2]}）</span></li>`).join("")}</ol>`;
+  h+=`<div class="actions">${left.length?`<button class="btn" id="sumBack">回候診區繼續看診</button>`:`<button class="btn" id="sumBack">回候診區</button>`}<button class="btn ghost" id="sumReset">清除紀錄，重新開始</button></div></div>`;
+  box.innerHTML=h;
+  $("sumBack").addEventListener("click",()=>go(""));
+  $("sumReset").addEventListener("click",()=>{ DONE.clear(); saveDone(); RESULTS={}; saveResults(); go(""); });
+  box.querySelectorAll("[data-redo]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.redo)));
+}
+const chartEl=$("chart"), tog=$("tog");
+if(matchMedia("(max-width:860px)").matches) chartEl.open=false;
+const syncTog=()=>{tog.textContent=chartEl.open?"收合":"展開";};
+chartEl.addEventListener("toggle",syncTog); syncTog();
+
+$("back").addEventListener("click",()=>go(""));
+const fromHash = () => (location.hash||"").replace(/^#/,"");
+window.addEventListener("hashchange",()=>{ const id=fromHash(); if(view!==id) show(id); });
+
+renderHome();
+show(fromHash());
+</script>
+</body>
+</html>
